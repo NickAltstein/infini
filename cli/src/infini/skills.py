@@ -6,10 +6,8 @@ containing a SKILL.md with YAML frontmatter + markdown instructions.
 """
 from __future__ import annotations
 
-import os
 import subprocess
 from pathlib import Path
-from typing import Optional
 
 import yaml
 
@@ -80,8 +78,7 @@ def install_skill(git_url: str) -> dict:
 
     # Derive directory name from URL
     name = git_url.rstrip("/").split("/")[-1]
-    if name.endswith(".git"):
-        name = name[:-4]
+    name = name.removesuffix(".git")
 
     target = skills_dir / name
     if target.exists():
@@ -89,7 +86,7 @@ def install_skill(git_url: str) -> dict:
 
     result = subprocess.run(
         ["git", "clone", "--depth", "1", git_url, str(target)],
-        capture_output=True, text=True, timeout=60,
+        check=False, capture_output=True, text=True, timeout=60,
     )
 
     if result.returncode != 0:

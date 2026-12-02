@@ -8,9 +8,16 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from .parse import Loopfile, Step
-from .trace import Trace, add_step, add_verification, finalize_trace, save_trace, new_trace
 from .mock import mock_execute, mock_verify
+from .parse import Loopfile, Step
+from .trace import (
+    Trace,
+    add_step,
+    add_verification,
+    finalize_trace,
+    new_trace,
+    save_trace,
+)
 from .verifier import SyntacticVerifier
 
 
@@ -73,7 +80,7 @@ def run(
                 max_tokens = parsed_tokens if max_tokens is None else min(max_tokens, parsed_tokens)
             except (ValueError, IndexError):
                 pass
-        elif pred.startswith("dollars>=") or pred.startswith("cost>="):
+        elif pred.startswith(("dollars>=", "cost>=")):
             try:
                 parsed_dollars = float(pred.split(">=")[1])
                 max_dollars = min(max_dollars, parsed_dollars)
@@ -99,7 +106,7 @@ def run(
 
     if verbose:
         _log(f"▶ engine: infini-reference {'(mock)' if mock else '(live)'}")
-        _log(f"▶ reading state... none found, starting fresh")
+        _log("▶ reading state... none found, starting fresh")
         _log(f"▶ objective: {loopfile.objective}")
         _log(f"▶ budget: ${loopfile.budget.dollars} / {loopfile.budget.minutes}m (payment: {loopfile.budget.payment_method}, settlement: {loopfile.budget.settlement})")
 
@@ -220,7 +227,7 @@ def run(
 
         # Run verification
         if verbose:
-            _log(f"▶ verification:")
+            _log("▶ verification:")
         all_passed = True
         confidences: list[float] = []
 
@@ -269,11 +276,11 @@ def run(
             lesson = f"{loopfile.name} shipped at iteration {iteration} with mean confidence {sum(confidences)/len(confidences):.1f}." if confidences else f"{loopfile.name} shipped at iteration {iteration}."
             lessons.append(lesson)
             if verbose:
-                _log(f"✓ shipped. state saved. lessons appended.")
+                _log("✓ shipped. state saved. lessons appended.")
             break
 
         # Level 4 loop brake: Stagnation detection (stop after two rounds that find nothing new)
-        current_artifacts = sorted(list({a for s in trace.steps for a in s.artifacts}))
+        current_artifacts = sorted({a for s in trace.steps for a in s.artifacts})
         passed_verifs = sorted([v.check for v in trace.verifications if v.status == "pass"])
         progress_sig = (current_artifacts, passed_verifs)
 
@@ -356,6 +363,7 @@ def _execute_step(
 def _serialize(loopfile: Loopfile) -> str:
     """Serialize a Loopfile back to YAML for hashing."""
     import yaml
+
     from .parse import to_dict
     return yaml.dump(to_dict(loopfile), sort_keys=False, default_flow_style=False)
 

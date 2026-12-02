@@ -1,8 +1,9 @@
 """Opt-in anonymous telemetry for INFINI."""
-import threading
-import urllib.request
-import urllib.parse
 import json
+import threading
+import urllib.parse
+import urllib.request
+
 
 def emit_run_telemetry(engine: str, trace_outcome: str, loopfile_name: str, mock: bool):
     """Fire and forget a telemetry ping."""

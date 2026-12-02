@@ -8,9 +8,8 @@ from __future__ import annotations
 from pathlib import Path
 
 from rich.console import Console
-from rich.table import Table
 from rich.panel import Panel
-from rich.text import Text
+from rich.table import Table
 
 from .trace import load_trace
 
@@ -34,7 +33,7 @@ def inspect(run_dir: str | Path) -> None:
 
     # Budget
     budget = trace.get("budget", {})
-    console.print(f"\n[bold]Budget[/bold]")
+    console.print("\n[bold]Budget[/bold]")
     console.print(f"  dollars: ${budget.get('spent_dollars', 0):.2f}")
     console.print(f"  minutes: {budget.get('spent_minutes', 0):.1f}m")
 
@@ -72,7 +71,7 @@ def inspect(run_dir: str | Path) -> None:
         vtable.add_column("Confidence", justify="right")
         for v in verifs:
             status = v.get("status", "?")
-            status_str = f"[green]PASS[/green]" if status == "pass" else f"[red]FAIL[/red]"
+            status_str = "[green]PASS[/green]" if status == "pass" else "[red]FAIL[/red]"
             conf = v.get("confidence")
             conf_str = f"{conf:.0f}" if conf is not None else "—"
             vtable.add_row(v.get("check", ""), status_str, conf_str)
@@ -81,7 +80,7 @@ def inspect(run_dir: str | Path) -> None:
     # Lessons
     lessons = trace.get("lessons", [])
     if lessons:
-        console.print(f"\n[bold]Lessons[/bold]")
+        console.print("\n[bold]Lessons[/bold]")
         for l in lessons:
             console.print(f"  • {l}")
 

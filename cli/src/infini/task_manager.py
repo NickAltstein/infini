@@ -7,7 +7,6 @@ from __future__ import annotations
 import time
 import uuid
 from datetime import datetime
-from typing import Optional
 
 from .db import get_db
 

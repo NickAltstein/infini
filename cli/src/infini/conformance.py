@@ -11,8 +11,8 @@ from pathlib import Path
 from rich.console import Console
 from rich.table import Table
 
-from .parse import parse_file, ParseError
 from .engine import run as run_loop
+from .parse import ParseError, parse_file
 
 console = Console()
 
@@ -114,7 +114,7 @@ def run_conformance(
     table.add_column("Result")
     table.add_column("Detail", style="dim")
     for name, result, detail in results:
-        result_str = f"[green]PASS[/green]" if result == "PASS" else f"[red]FAIL[/red]"
+        result_str = "[green]PASS[/green]" if result == "PASS" else "[red]FAIL[/red]"
         table.add_row(name, result_str, detail)
     console.print(table)
 

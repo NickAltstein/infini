@@ -50,3 +50,8 @@ include = ["infini*"]
 
 [tool.setuptools.package-data]
 infini = ["schema.json"]
+
+[tool.ruff.lint]
+# Ignore blind-except / try-except-pass / try-except-continue in best-effort
+# telemetry, audit scanning, and verifier error-capture paths.
+ignore = ["BLE001", "S110", "S112"]

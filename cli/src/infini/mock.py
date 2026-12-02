@@ -100,11 +100,11 @@ def mock_verify(
     on iteration 1 with confidence at threshold+5. This makes conformance
     reproducible — no random failures, no budget exhaustion from retries.
     """
-    import os
     import json as _json
+    import os
 
     # ── Syntactic checks: REAL where possible ──
-    if not (check.startswith("judge:") or check.startswith("rubric:")):
+    if not check.startswith(("judge:", "rubric:")):
         # Parse the check: format is "filename:predicate" or "command"
         if ":exists" in check:
             filepath = check.split(":exists")[0].strip()
@@ -133,7 +133,8 @@ def mock_verify(
             filepath = check.split(":valid_json")[0].strip()
             if os.path.exists(filepath):
                 try:
-                    _json.loads(open(filepath).read())
+                    with open(filepath, encoding="utf-8") as fh:
+                        _json.loads(fh.read())
                     return True, None
                 except (_json.JSONDecodeError, Exception):
                     return False, None
@@ -142,7 +143,8 @@ def mock_verify(
         elif ":exit_zero" in check:
             filepath = check.split(":exit_zero")[0].strip()
             if os.path.exists(filepath):
-                content = open(filepath).read()
+                with open(filepath, encoding="utf-8") as fh:
+                    content = fh.read()
                 # Look for exit code indicators
                 if "exit 0" in content or "PASS" in content or "passed" in content:
                     return True, None

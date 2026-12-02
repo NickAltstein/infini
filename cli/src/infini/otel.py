@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -36,12 +36,12 @@ from infini import __version__
 def _iso_to_unix_nano(iso_str: str | None) -> int:
     """Convert ISO-8601 UTC timestamp to Unix nanoseconds."""
     if not iso_str:
-        return int(datetime.now(timezone.utc).timestamp() * 1e9)
+        return int(datetime.now(UTC).timestamp() * 1e9)
     try:
-        dt = datetime.fromisoformat(iso_str.replace("Z", "+00:00"))
+        dt = datetime.fromisoformat(iso_str)
         return int(dt.timestamp() * 1e9)
     except Exception:
-        return int(datetime.now(timezone.utc).timestamp() * 1e9)
+        return int(datetime.now(UTC).timestamp() * 1e9)
 
 
 def _hash_id(data: str, length: int) -> str:

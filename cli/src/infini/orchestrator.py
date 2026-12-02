@@ -7,13 +7,9 @@ execution.
 from __future__ import annotations
 
 import json
-import subprocess
-import tempfile
 from pathlib import Path
 
-from . import task_manager
-from . import memory
-from .db import get_db
+from . import memory, task_manager
 
 
 def run_planned(
@@ -31,8 +27,6 @@ def run_planned(
 
     All communication via SQLite messages table.
     """
-    run_id = f"R-{loopfile_name}"
-
     # Create the root task
     root = task_manager.create_task(
         title=f"Execute: {loopfile_name}",

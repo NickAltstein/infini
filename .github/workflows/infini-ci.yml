@@ -94,15 +94,29 @@ jobs:
           python ci/check_schema_sync.py
 
   unit-tests:
-    name: Unit tests
+    name: Unit tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.11', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '${{ matrix.python-version }}' }
+      - run: pip install -e '.[dev]'
+      - name: Run pytest
+        run: python -m pytest cli/tests/ -q
+
+  lint:
+    name: Ruff lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: '3.11' }
-      - run: pip install -e './cli[dev]'
-      - name: Run pytest
-        run: python -m pytest cli/tests/ -q
+        with: { python-version: '3.13' }
+      - run: pip install ruff
+      - name: Run ruff check
+        run: ruff check cli/src
 
   corpus:
     name: Canonical corpus

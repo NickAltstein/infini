@@ -13,11 +13,17 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-from typing import Any
 
-from .parse import Loopfile, Step
-from .trace import Trace, add_step, add_verification, finalize_trace, save_trace, new_trace
-from .mcp_runtime import get_tool_definitions, execute_tool, McpToolRuntime
+from .mcp_runtime import McpToolRuntime, execute_tool, get_tool_definitions
+from .parse import Loopfile
+from .trace import (
+    Trace,
+    add_step,
+    add_verification,
+    finalize_trace,
+    new_trace,
+    save_trace,
+)
 
 
 def _get_llm_provider():
@@ -123,7 +129,7 @@ def run_live(
     effective_max = min(max_iterations, stop_when_cap)
 
     if verbose:
-        print(f"▶ engine: infini-live (LLM)")
+        print("▶ engine: infini-live (LLM)")
         print(f"▶ objective: {loopfile.objective}")
         print(f"▶ budget: ${loopfile.budget.dollars} / {loopfile.budget.minutes}m")
 
@@ -265,7 +271,7 @@ def run_live(
             outcome = "verified"
             lessons.append(f"{loopfile.name} shipped at iteration {iteration} (live).")
             if verbose:
-                print(f"✓ shipped (live).")
+                print("✓ shipped (live).")
             break
 
         if iteration >= effective_max:
@@ -287,5 +293,6 @@ def run_live(
 
 def _serialize(loopfile: Loopfile) -> str:
     import yaml
+
     from .parse import to_dict
     return yaml.dump(to_dict(loopfile), sort_keys=False, default_flow_style=False)

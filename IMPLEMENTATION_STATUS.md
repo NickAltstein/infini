@@ -25,7 +25,7 @@ This document catalogs the current implementation status, test coverage, and unb
 
 ## 2. Test & Check Baselines
 
-- **Unit & Integration Suite (`pytest cli/tests -q`):** Run locally on Python 3.13 (updated count recorded in PR). The 1 skipped test is `test_birkin_integration.py` when Birkin is not installed.
+- **Unit & Integration Suite (`pytest cli/tests -q`):** `70 passed, 1 skipped` on Python 3.13.18. The 1 skipped test is `test_birkin_integration.py` when Birkin is not installed.
 - **Conformance Suite (`infini conformance tests/conformance/ --engine infini --mock`):** 9/9 passing (`browser-loop`, `cost-loop`, `mcp-loop`, `memory-loop`, `parallel-loop`, `research-loop`, `retry-loop`, `simple-loop`, `verification-loop`).
 - **Mock-Engine Benchmark (`benchmarks/results.json`):** 100.0% replay determinism across 100 mock runs and 1.846 ms mean per-step overhead — mock-engine numbers recorded 2026-11-05 on Python 3.11.16 / Apple M4.
 

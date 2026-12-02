@@ -7,12 +7,11 @@ of just directory names.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Optional
 
 import yaml
 
 
-def find_adapters_dir(start: Optional[Path] = None) -> Optional[Path]:
+def find_adapters_dir(start: Path | None = None) -> Path | None:
     """Search upwards from start (or cwd) for an adapters/ directory."""
     p = Path(start or Path.cwd()).resolve()
     root = p.anchor
@@ -38,7 +37,7 @@ def load_adapter_manifest(adapter_dir: Path) -> dict | None:
         return None
 
 
-def detect_adapters(base: Optional[Path] = None) -> list[dict]:
+def detect_adapters(base: Path | None = None) -> list[dict]:
     """Scan for adapters and return their manifests.
 
     Returns a list of dicts, each with at minimum:
