@@ -6,8 +6,8 @@ How to contribute to INFINI.
 
 | Want to... | Start here |
 | --- | --- |
-| Report a bug | [Issue templates](https://github.com/NickAiNYC/infini/issues/new/choose) |
-| Request a feature | [Issue templates](https://github.com/NickAiNYC/infini/issues/new/choose) |
+| Report a bug | [Issue templates](https://github.com/NickAltstein/infini/issues/new/choose) |
+| Request a feature | [Issue templates](https://github.com/NickAltstein/infini/issues/new/choose) |
 | Propose a spec change | [RFC process](../../spec/rfcs/README.md) |
 | Build an adapter | [Adapter SDK](../../sdk/) |
 | Add a canonical loop | [`loops/`](../../loops/) |

@@ -1,6 +1,6 @@
 name: 'INFINI Guard'
 description: 'Audit your agent project for loop portability on every PR. Fails if the audit score drops below your threshold or if any Loopfile is invalid.'
-author: 'NickAiNYC'
+author: 'NickAltstein'
 
 inputs:
   project-dir:
@@ -30,7 +30,7 @@ runs:
 
     - name: Install INFINI
       shell: bash
-      run: pip install git+https://github.com/NickAiNYC/infini.git@main
+      run: pip install git+https://github.com/NickAltstein/infini.git@main
 
     - name: Run INFINI audit
       id: audit

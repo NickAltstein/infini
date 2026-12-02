@@ -18,7 +18,7 @@ certify:
 	infini certify adapters/openclaw --engine infini --mock
 
 lint:
-	python -m py_compile cli/src/infini/*.py || true
+	ruff check cli/src
 	python -m pytest cli/tests/ -q
 
 format:

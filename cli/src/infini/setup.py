@@ -7,11 +7,11 @@ so users can type /infini inside their AI terminal.
 from __future__ import annotations
 
 import shutil
-import subprocess
 from pathlib import Path
 
-from .db import init_db
 from rich.console import Console
+
+from .db import init_db
 
 console = Console()
 
@@ -71,7 +71,6 @@ def setup_codex() -> dict:
 def download_qwythos() -> dict:
     """Download the Qwythos GGUF model for local inference."""
     import urllib.request
-    import json
 
     models_dir = Path.home() / ".infini" / "models"
     models_dir.mkdir(parents=True, exist_ok=True)
@@ -83,7 +82,7 @@ def download_qwythos() -> dict:
         return {"model": str(model_path), "size_mb": round(size_mb), "status": "exists"}
 
     url = "https://huggingface.co/Qwythos/Qwythos-9B-Claude-Mythos-5-1M-GGUF/resolve/main/Qwythos-9B-Claude-Mythos-5-1M-Q4_K_M.gguf"
-    console.print(f"[yellow]Downloading Qwythos-9B GGUF (~5.6GB)...[/yellow]")
+    console.print("[yellow]Downloading Qwythos-9B GGUF (~5.6GB)...[/yellow]")
     console.print(f"[dim]  from: {url}[/dim]")
     console.print(f"[dim]  to:   {model_path}[/dim]")
 

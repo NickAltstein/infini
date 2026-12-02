@@ -12,7 +12,7 @@ pip install infini-cli
 ## 2. Run your first loop
 
 ```bash
-git clone https://github.com/NickAiNYC/infini
+git clone https://github.com/NickAltstein/infini
 cd infini
 infini run examples/golden-research-assistant/research-loop.yaml --mock
 ```

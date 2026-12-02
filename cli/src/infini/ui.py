@@ -5,7 +5,6 @@ HTML mockups from assets/ and lets you drop a trace file to visualize it.
 """
 from __future__ import annotations
 
-import json
 import webbrowser
 from pathlib import Path
 
@@ -23,9 +22,9 @@ def launch_ui(trace_path: str | None = None, port: int = 3000) -> None:
     In V1, if the Next.js app is built, serve it. Otherwise, print
     instructions for running it manually.
     """
-    console.print(f"[bold cyan]╔══════════════════════════════════════════════════════╗[/bold cyan]")
-    console.print(f"[bold cyan]║[/bold cyan]  [bold]INFINI Loop Observatory[/bold]                          [bold cyan]║[/bold cyan]")
-    console.print(f"[bold cyan]╚══════════════════════════════════════════════════════╝[/bold cyan]")
+    console.print("[bold cyan]╔══════════════════════════════════════════════════════╗[/bold cyan]")
+    console.print("[bold cyan]║[/bold cyan]  [bold]INFINI Loop Observatory[/bold]                          [bold cyan]║[/bold cyan]")
+    console.print("[bold cyan]╚══════════════════════════════════════════════════════╝[/bold cyan]")
     console.print()
 
     if _UI_DIR.exists() and (_UI_DIR / "package.json").exists():
@@ -37,7 +36,7 @@ def launch_ui(trace_path: str | None = None, port: int = 3000) -> None:
         if trace_path:
             console.print(f"  [bold]Trace:[/bold] {trace_path}")
         console.print()
-        console.print(f"[dim]  Press Ctrl+C to stop.[/dim]")
+        console.print("[dim]  Press Ctrl+C to stop.[/dim]")
 
         import subprocess
         try:
@@ -48,7 +47,7 @@ def launch_ui(trace_path: str | None = None, port: int = 3000) -> None:
                 env["INFINI_TRACE"] = str(Path(trace_path).resolve())
             subprocess.run(
                 ["npm", "run", "dev", "--", "--port", str(port)],
-                cwd=str(_UI_DIR),
+                check=False, cwd=str(_UI_DIR),
                 env=env,
             )
         except KeyboardInterrupt:
@@ -58,7 +57,7 @@ def launch_ui(trace_path: str | None = None, port: int = 3000) -> None:
             console.print(f"[dim]  Or open the mockup directly: file://{_UI_DIR}/../assets/observatory.html[/dim]")
     else:
         # No Next.js app — serve the static mockup
-        console.print(f"[yellow]▶ Observatory UI not built. Showing static mockup.[/yellow]")
+        console.print("[yellow]▶ Observatory UI not built. Showing static mockup.[/yellow]")
         console.print()
         mockup = Path(__file__).parent.parent.parent.parent / "assets" / "observatory.html"
         if mockup.exists():
@@ -67,4 +66,4 @@ def launch_ui(trace_path: str | None = None, port: int = 3000) -> None:
         else:
             console.print(f"  [red]Mockup not found at {mockup}[/red]")
         console.print()
-        console.print(f"[dim]  To build the full UI: cd observatory-ui && npm install && npm run dev[/dim]")
+        console.print("[dim]  To build the full UI: cd observatory-ui && npm install && npm run dev[/dim]")

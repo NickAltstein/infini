@@ -22,4 +22,4 @@ capabilities:
 install:
   pip: infini-cli[openclaw]
 
-repo: https://github.com/NickAiNYC/infini/tree/main/adapters/openclaw
+repo: https://github.com/NickAltstein/infini/tree/main/adapters/openclaw

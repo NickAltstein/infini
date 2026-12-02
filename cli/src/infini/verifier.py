@@ -35,7 +35,6 @@ Design notes
 from __future__ import annotations
 
 import json as _json
-import os
 import re
 import subprocess
 from pathlib import Path
@@ -223,7 +222,7 @@ class SyntacticVerifier:
         try:
             result = subprocess.run(
                 cmd_str,
-                shell=True,
+                check=False, shell=True,
                 cwd=str(self.working_dir),
                 capture_output=True,
                 text=True,

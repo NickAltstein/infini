@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 from rich.console import Console
 from rich.table import Table
@@ -51,7 +52,7 @@ def _diff_loopfiles(v1: Path, v2: Path) -> None:
     lf1 = parse_file(v1)
     lf2 = parse_file(v2)
 
-    console.print(f"\n[bold]INFINI diff[/bold] — Loopfiles")
+    console.print("\n[bold]INFINI diff[/bold] — Loopfiles")
     console.print(f"  [dim]v1: {v1}[/dim]")
     console.print(f"  [dim]v2: {v2}[/dim]\n")
 
@@ -59,11 +60,11 @@ def _diff_loopfiles(v1: Path, v2: Path) -> None:
 
     # Objective
     if lf1.objective != lf2.objective:
-        changes.append(f"[red]OBJECTIVE changed[/red]")
+        changes.append("[red]OBJECTIVE changed[/red]")
         console.print(f"  [red]- OBJECTIVE: {lf1.objective}[/red]")
         console.print(f"  [green]+ OBJECTIVE: {lf2.objective}[/green]")
     else:
-        console.print(f"  [dim]OBJECTIVE: unchanged[/dim]")
+        console.print("  [dim]OBJECTIVE: unchanged[/dim]")
 
     # Agents
     agents1 = {a.name: a for a in lf1.agents}
@@ -77,7 +78,7 @@ def _diff_loopfiles(v1: Path, v2: Path) -> None:
         changes.append(f"[red]-{len(removed)} agent(s) removed[/red]")
         console.print(f"  [red]- AGENTS: {', '.join(removed)}[/red]")
     if not added and not removed:
-        console.print(f"  [dim]AGENTS: unchanged[/dim]")
+        console.print("  [dim]AGENTS: unchanged[/dim]")
 
     # Steps
     steps1 = {s.id: s for s in lf1.steps}
@@ -91,7 +92,7 @@ def _diff_loopfiles(v1: Path, v2: Path) -> None:
         changes.append(f"[red]-{len(removed_s)} step(s) removed[/red]")
         console.print(f"  [red]- STEPS: {', '.join(removed_s)}[/red]")
     if not added_s and not removed_s:
-        console.print(f"  [dim]STEPS: unchanged[/dim]")
+        console.print("  [dim]STEPS: unchanged[/dim]")
 
     # Verify
     v1_checks = set(lf1.verify.syntactic + lf1.verify.semantic)
@@ -108,7 +109,7 @@ def _diff_loopfiles(v1: Path, v2: Path) -> None:
         changes.append(f"[yellow]~ confidence_threshold: {lf1.verify.confidence_threshold} → {lf2.verify.confidence_threshold}[/yellow]")
         console.print(f"  [yellow]~ confidence_threshold: {lf1.verify.confidence_threshold} → {lf2.verify.confidence_threshold}[/yellow]")
     if not added_v and not removed_v and lf1.verify.confidence_threshold == lf2.verify.confidence_threshold:
-        console.print(f"  [dim]VERIFY: unchanged[/dim]")
+        console.print("  [dim]VERIFY: unchanged[/dim]")
 
     # Budget
     if lf1.budget.dollars != lf2.budget.dollars:
@@ -118,23 +119,23 @@ def _diff_loopfiles(v1: Path, v2: Path) -> None:
         changes.append(f"[yellow]~ BUDGET minutes: {lf1.budget.minutes} → {lf2.budget.minutes}[/yellow]")
         console.print(f"  [yellow]~ BUDGET minutes: {lf1.budget.minutes}m → {lf2.budget.minutes}m[/yellow]")
     if lf1.budget.dollars == lf2.budget.dollars and lf1.budget.minutes == lf2.budget.minutes:
-        console.print(f"  [dim]BUDGET: unchanged[/dim]")
+        console.print("  [dim]BUDGET: unchanged[/dim]")
 
     # Summary
-    console.print(f"\n[bold]Summary[/bold]")
+    console.print("\n[bold]Summary[/bold]")
     if not changes:
-        console.print(f"  [green]No semantic changes. The two Loopfiles are equivalent.[/green]")
+        console.print("  [green]No semantic changes. The two Loopfiles are equivalent.[/green]")
     else:
         for c in changes:
             console.print(f"  {c}")
 
     # Compatibility classification
     if any("[red]" in c for c in changes):
-        console.print(f"\n  [red]This is a BREAKING change.[/red]")
+        console.print("\n  [red]This is a BREAKING change.[/red]")
     elif any("[yellow]" in c for c in changes):
-        console.print(f"\n  [yellow]This is a COMPATIBLE change.[/yellow]")
+        console.print("\n  [yellow]This is a COMPATIBLE change.[/yellow]")
     elif added or added_s or added_v:
-        console.print(f"\n  [green]This is an ADDITIVE change.[/green]")
+        console.print("\n  [green]This is an ADDITIVE change.[/green]")
 
 
 def find_first_step_divergence(t1: dict, t2: dict) -> dict[str, Any] | None:
@@ -220,7 +221,7 @@ def _diff_traces(v1: Path, v2: Path) -> None:
     t1 = load_trace(v1)
     t2 = load_trace(v2)
 
-    console.print(f"\n[bold]INFINI diff[/bold] — Traces")
+    console.print("\n[bold]INFINI diff[/bold] — Traces")
     console.print(f"  [dim]v1: {v1}[/dim]")
     console.print(f"  [dim]v2: {v2}[/dim]\n")
 
@@ -247,7 +248,7 @@ def _diff_traces(v1: Path, v2: Path) -> None:
     divergence = find_first_step_divergence(t1, t2)
     console.print()
     if divergence:
-        console.print(f"[bold yellow]⚡ First Step Divergence:[/bold yellow]")
+        console.print("[bold yellow]⚡ First Step Divergence:[/bold yellow]")
         console.print(f"  Step: [bold]{divergence['step_id']}[/bold] (index {divergence['step_index']})")
         console.print(f"  Detail: {divergence['reason']}")
     else:

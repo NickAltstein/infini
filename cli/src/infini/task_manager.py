@@ -7,7 +7,6 @@ from __future__ import annotations
 import time
 import uuid
 from datetime import datetime
-from typing import Optional
 
 from .db import get_db
 
@@ -31,12 +30,17 @@ def create_task(title: str, body: str = "", assigned_to: str = "", parent_id: st
 
 
 def ack_task(task_id: str, worker: str = "") -> dict | None:
-    """Acknowledge a task (set status to 'acked')."""
+    """Atomically claim a pending task (set status to 'acked'). Returns None if already claimed or missing."""
     conn = get_db()
-    conn.execute(
-        "UPDATE tasks SET status = 'acked', updated_at = ?, assigned_to = COALESCE(?, assigned_to) WHERE id = ?",
+    cur = conn.execute(
+        "UPDATE tasks SET status = 'acked', updated_at = ?, assigned_to = COALESCE(?, assigned_to) "
+        "WHERE id = ? AND status = 'pending'",
         (datetime.now().isoformat(), worker or None, task_id),
     )
+    if cur.rowcount == 0:
+        conn.rollback()
+        conn.close()
+        return None
     if worker:
         conn.execute(
             "INSERT INTO messages (task_id, sender, content, msg_type) VALUES (?, ?, 'Task acked', 'log')",

@@ -22,4 +22,4 @@ capabilities:
 install:
   pip: infini-cli[hermes]
 
-repo: https://github.com/NickAiNYC/infini/tree/main/adapters/hermes
+repo: https://github.com/NickAltstein/infini/tree/main/adapters/hermes

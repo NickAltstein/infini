@@ -51,7 +51,7 @@ First adapter for each framework gets the bounty. Multiple adapters for the same
 
 ```bash
 # 1. Fork the repo
-git clone https://github.com/NickAiNYC/infini
+git clone https://github.com/NickAltstein/infini
 cd infini
 
 # 2. Read the SDK
@@ -90,4 +90,4 @@ infini certify adapters/my-framework --mock
 
 A standard becomes a standard when independent people implement it. The first external adapter is worth more than 100 internal features. This bounty program exists to cross that threshold.
 
-[Star the repo](https://github.com/NickAiNYC/infini) · [Read the SDK](../sdk/) · [Start building](../sdk/minimal-adapter/)
+[Star the repo](https://github.com/NickAltstein/infini) · [Read the SDK](../sdk/) · [Start building](../sdk/minimal-adapter/)

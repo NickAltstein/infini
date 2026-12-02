@@ -14,17 +14,16 @@ Certification status:
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field, asdict
-from datetime import datetime, timezone
+from dataclasses import asdict, dataclass, field
+from datetime import UTC, datetime
 from pathlib import Path
 
-import yaml
 from rich.console import Console
 from rich.table import Table
 
-from .parse import parse_file, ParseError
-from .engine import run as run_loop
 from .adapters import load_adapter_manifest
+from .engine import run as run_loop
+from .parse import ParseError, parse_file
 
 console = Console()
 
@@ -78,7 +77,7 @@ class CertificationReport:
 
 
 def _now_iso() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def _map_manifest_caps(manifest_caps: dict) -> list[str]:

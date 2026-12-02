@@ -10,7 +10,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Changed
 - **Version numbering:** `infini-cli` 1.1.0 was published to PyPI in August, and the repository was later relabeled 0.2.0. The next release is 1.2.0 so that it sorts above the published 1.1.0. It includes the changes listed under 0.2.0 below.
-- **Package metadata:** project URLs point to `github.com/NickAltstein/infini`, and the author is Nick Altstein.
+- **Package metadata & branding:** project URLs point to `github.com/NickAltstein/infini`, author is Nick Altstein, and `mcp_client.CLIENT_INFO` reads the installed `infini-cli` package version instead of hard-coding `"1.1.0"`.
+- **Honesty & reliability fixes:** `--plan` orchestrator is explicitly labeled as a simulated demo (`outcome: "simulated"`); `task_manager.ack_task` now claims tasks atomically (`WHERE id = ? AND status = 'pending'`) with a concurrency test; `IMPLEMENTATION_STATUS.md`, `README.md`, and `docs/trace-schema.md` reflect tested vs. mock/simulated status; historical launch drafts moved to `docs/archive/`.
+- **CI & lint:** added `ruff check cli/src` and Python 3.11–3.13 unit-test matrix to CI.
 - **OpenTelemetry export:** `service.version` and the tracer scope version now come from the package version instead of a hard-coded string.
 
 ## [0.2.0] — 2026-11-04

@@ -25,30 +25,26 @@ import sys
 from pathlib import Path
 
 import click
+from rich import box
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
-from .telemetry import emit_run_telemetry
-from rich import box
-
-from . import __version__
-from .parse import parse_file, ParseError
+from . import __version__, memory, orchestrator, skills, task_manager
+from . import setup as setup_mod
+from .adapters import detect_adapters
+from .certify import certify as certify_adapter
+from .certify import print_report as print_cert_report
+from .conformance import run_conformance
+from .db import init_db
+from .diff import diff as diff_cmd
 from .engine import run as run_loop
 from .inspect import inspect as inspect_trace
-from .replay import replay as replay_trace
-from .diff import diff as diff_cmd
-from .ui import launch_ui
-from .adapters import detect_adapters
-from .conformance import run_conformance
-from .certify import certify as certify_adapter, print_report as print_cert_report
-from .db import init_db
-from . import task_manager
-from . import memory
-from . import skills
-from . import orchestrator
-from . import setup as setup_mod
+from .parse import ParseError, parse_file
 from .registry_cli import register_registry_commands
+from .replay import replay as replay_trace
+from .telemetry import emit_run_telemetry
+from .ui import launch_ui
 
 console = Console()
 
@@ -81,7 +77,7 @@ def validate(loopfile: str):
         console.print(f"  [dim]agents: {len(lf.agents)}  steps: {len(lf.steps)}  verify: {len(lf.verify.syntactic)} syntactic + {len(lf.verify.semantic)} semantic[/dim]")
         console.print(f"  [dim]budget: ${lf.budget.dollars} / {lf.budget.minutes}m[/dim]")
     except ParseError as e:
-        console.print(f"[red]✗ invalid[/red]")
+        console.print("[red]✗ invalid[/red]")
         console.print(str(e))
         sys.exit(1)
 
@@ -89,7 +85,7 @@ def validate(loopfile: str):
 @cli.command()
 @click.argument("loopfile", type=click.Path(exists=True))
 @click.option("--mock/--live", default=True, help="Use mock LLM (default) or live execution.")
-@click.option("--plan", is_flag=True, help="Use 3-agent orchestration (Planner/Worker/Inspector).")
+@click.option("--plan", is_flag=True, help="Run simulated Planner/Worker/Inspector demo (does not execute steps).")
 @click.option("--engine", "-e", default="infini",
               type=click.Choice(["infini", "reference", "langgraph", "crewai", "autogen", "mastra", "openai-agents", "codemap"]),
               help="Execution engine: infini (default), reference, langgraph, crewai, autogen, mastra, openai-agents, codemap.")
@@ -105,7 +101,7 @@ def run(loopfile: str, mock: bool, plan: bool, engine: str, output: str, max_ite
     try:
         lf = parse_file(loopfile)
     except ParseError as e:
-        console.print(f"[red]✗ invalid Loopfile[/red]")
+        console.print("[red]✗ invalid Loopfile[/red]")
         console.print(str(e))
         sys.exit(1)
 
@@ -158,10 +154,11 @@ def run(loopfile: str, mock: bool, plan: bool, engine: str, output: str, max_ite
 
         if sign:
             import json as _json
+
             from .crypto import sign_trace_dict
             trace_path = Path(output) / "run.json"
             trace_data = _json.loads(trace_path.read_text(encoding="utf-8"))
-            updated_data, sig_hex, pub_hex = sign_trace_dict(trace_data)
+            updated_data, _sig_hex, pub_hex = sign_trace_dict(trace_data)
             trace_path.write_text(_json.dumps(updated_data, indent=2), encoding="utf-8")
             console.print(f"[dim]  signed: ed25519:{pub_hex[:16]}... (trace hash: {updated_data['provenance']['canonical_hash'][:23]}...)[/dim]")
 
@@ -195,7 +192,7 @@ def run(loopfile: str, mock: bool, plan: bool, engine: str, output: str, max_ite
         return
 
     if plan:
-        # 3-agent orchestration mode
+        # Simulated Planner/Worker/Inspector demo
         from .parse import to_dict
         steps_raw = to_dict(lf).get("STEPS", [])
         result = orchestrator.run_planned(
@@ -205,7 +202,7 @@ def run(loopfile: str, mock: bool, plan: bool, engine: str, output: str, max_ite
             output_dir=output,
             verbose=not quiet,
         )
-        console.print(f"\n[green]✓ orchestrated.[/green] plan: {result['plan']}")
+        console.print(f"\n[yellow]✓ simulated plan demo complete.[/yellow] plan: {result['plan']}")
         console.print(f"[dim]  output: {result['output']}[/dim]")
         console.print(f"[dim]  review: {result['review']}[/dim]")
         return
@@ -274,10 +271,11 @@ def run(loopfile: str, mock: bool, plan: bool, engine: str, output: str, max_ite
 
     if sign:
         import json as _json
+
         from .crypto import sign_trace_dict
         trace_path = Path(output) / "run.json"
         trace_data = _json.loads(trace_path.read_text(encoding="utf-8"))
-        updated_data, sig_hex, pub_hex = sign_trace_dict(trace_data)
+        updated_data, _sig_hex, pub_hex = sign_trace_dict(trace_data)
         trace_path.write_text(_json.dumps(updated_data, indent=2), encoding="utf-8")
         console.print(f"[dim]  signed: ed25519:{pub_hex[:16]}... (trace hash: {updated_data['provenance']['canonical_hash'][:23]}...)[/dim]")
 
@@ -337,16 +335,17 @@ def export_otel(trace_path: str, output: str | None):
 def verify_trace_cmd(trace_path: str, key: str | None):
     """Verify an offline Ed25519 cryptographic signature on a run trace."""
     import json as _json
+
     from .crypto import verify_trace_dict
     trace_data = _json.loads(Path(trace_path).read_text(encoding="utf-8"))
     valid, reason = verify_trace_dict(trace_data, expected_pubkey_hex=key)
     if valid:
         pub_key = key or trace_data.get("provenance", {}).get("public_key", "unknown")
-        console.print(f"[green]✓ Trace signature is VALID[/green]")
+        console.print("[green]✓ Trace signature is VALID[/green]")
         console.print(f"[dim]  Signer: {pub_key}[/dim]")
         console.print(f"[dim]  Detail: {reason}[/dim]")
     else:
-        console.print(f"[red]✗ Trace signature is INVALID[/red]")
+        console.print("[red]✗ Trace signature is INVALID[/red]")
         console.print(f"[red]  Reason: {reason}[/red]")
         sys.exit(1)
 
@@ -390,7 +389,7 @@ def engines():
     try:
         installed_skills = skills.list_skills()
         if installed_skills:
-            console.print(f"\n[bold]Installed skills[/bold] (~/.infini/skills/)")
+            console.print("\n[bold]Installed skills[/bold] (~/.infini/skills/)")
             stable = Table(box=box.SIMPLE)
             stable.add_column("Name", style="cyan")
             stable.add_column("Version")
@@ -455,7 +454,7 @@ def init(target: str, filename: str, pattern: str | None):
       infini init --pattern daily-triage       # full daily-triage loop
       infini init --pattern ci-sweeper -t ./my-sweeper
     """
-    from .patterns import get_pattern, list_patterns, pattern_names
+    from .patterns import get_pattern, pattern_names
 
     target_path = Path(target).resolve()
     target_path.mkdir(parents=True, exist_ok=True)
@@ -545,7 +544,7 @@ def audit(project_dir: str, as_json: bool):
 
     score_color = "green" if result.score >= 75 else "yellow" if result.score >= 50 else "red"
     console.print(f"  Score:    [{score_color}]{result.score}/{result.max_score}[/{score_color}] ({result.percentage}%)")
-    console.print(f"  Formula:  [dim]Score = sum(points) / 100 * 100% across 12 signals (see docs/scoring.md)[/dim]")
+    console.print("  Formula:  [dim]Score = sum(points) / 100 * 100% across 12 signals (see docs/scoring.md)[/dim]")
     console.print(f"  Maturity: [bold]{result.maturity_level}[/bold]")
     console.print()
 
@@ -618,7 +617,7 @@ def graph(loopfile: str):
     try:
         lf = parse_file(loopfile)
     except ParseError as e:
-        console.print(f"[red]✗ invalid Loopfile[/red]")
+        console.print("[red]✗ invalid Loopfile[/red]")
         console.print(str(e))
         sys.exit(1)
     console.rule("[bold]Loop Graph")
@@ -639,17 +638,17 @@ def benchmark(loopfile: str):
     try:
         lf = parse_file(loopfile)
     except ParseError as e:
-        console.print(f"[red]✗ invalid Loopfile[/red]")
+        console.print("[red]✗ invalid Loopfile[/red]")
         console.print(str(e))
         sys.exit(1)
     n = len(lf.steps)
     console.rule("[bold]Benchmark Estimate — Preview")
     console.print("[dim]This is a preview. Real profiling requires running the loop.[/dim]\n")
     console.print(f"  Steps detected:     [bold]{n}[/bold]")
-    console.print(f"  Runtime:            [yellow]Unknown[/yellow]  [dim](run `infini run` to measure)[/dim]")
-    console.print(f"  Cost:               [yellow]Unknown[/yellow]  [dim](run `infini run` to measure)[/dim]")
-    console.print(f"  Iterations:         [yellow]Unknown[/yellow]  [dim](depends on verification)[/dim]")
-    console.print(f"  Confidence:         [yellow]Unknown[/yellow]  [dim](depends on semantic checks)[/dim]")
+    console.print("  Runtime:            [yellow]Unknown[/yellow]  [dim](run `infini run` to measure)[/dim]")
+    console.print("  Cost:               [yellow]Unknown[/yellow]  [dim](run `infini run` to measure)[/dim]")
+    console.print("  Iterations:         [yellow]Unknown[/yellow]  [dim](depends on verification)[/dim]")
+    console.print("  Confidence:         [yellow]Unknown[/yellow]  [dim](depends on semantic checks)[/dim]")
     console.print(f"\n  To get real numbers:\n    infini run {loopfile} --mock")
 
 
@@ -660,7 +659,6 @@ def benchmark(loopfile: str):
 @cli.group()
 def task():
     """Manage tasks on the SQLite coordination bus."""
-    pass
 
 
 @task.command(name="create")
@@ -743,7 +741,6 @@ def task_wait(task_id: str, timeout: int):
 @cli.group()
 def skill():
     """Manage skills from ~/.infini/skills/."""
-    pass
 
 
 @skill.command(name="list")
@@ -777,7 +774,7 @@ def skill_install(git_url: str):
     elif result["status"] == "already_installed":
         console.print(f"[yellow]⚠[/yellow] Skill '{result['name']}' already installed at {result['path']}")
     elif result["status"] == "no_skill_md":
-        console.print(f"[red]✗[/red] Cloned, but no SKILL.md found. Not a valid skill.")
+        console.print("[red]✗[/red] Cloned, but no SKILL.md found. Not a valid skill.")
     else:
         console.print(f"[red]✗[/red] Failed: {result.get('error', 'unknown')}")
 
@@ -802,7 +799,7 @@ def setup(download_qwythos: bool):
             console.print(f"[red]✗ Download failed: {result.get('error')}[/red]")
             sys.exit(1)
         console.print(f"[green]✓ Model ready: {result['model']} ({result.get('size_mb', '?')} MB)[/green]")
-        console.print(f"[dim]  Run: infini run loop.yaml --engine local --live[/dim]")
+        console.print("[dim]  Run: infini run loop.yaml --engine local --live[/dim]")
         return
 
     result = setup_mod.run_setup()
@@ -814,12 +811,12 @@ def setup(download_qwythos: bool):
         console.print(f"\n[green]✓[/green] Terminals detected: {', '.join(result['terminals_detected'])}")
         for cmd in result["commands_created"]:
             console.print(f"  [dim]→ {cmd['terminal']}: {cmd['path']}[/dim]")
-        console.print(f"\n[bold]You can now type `/infini run loop.yaml` inside your AI terminal.[/bold]")
+        console.print("\n[bold]You can now type `/infini run loop.yaml` inside your AI terminal.[/bold]")
     else:
-        console.print(f"\n[yellow]⚠[/yellow] No AI terminals detected (claude, gemini, codex).")
-        console.print(f"[dim]  Install one to enable slash commands.[/dim]")
+        console.print("\n[yellow]⚠[/yellow] No AI terminals detected (claude, gemini, codex).")
+        console.print("[dim]  Install one to enable slash commands.[/dim]")
 
-    console.print(f"\n[green]Setup complete.[/green]")
+    console.print("\n[green]Setup complete.[/green]")
 
 
 def main():

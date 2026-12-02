@@ -25,7 +25,7 @@ Email **security@infini.dev** (once the domain is live) with:
 You will receive an acknowledgement within 72 hours. We will work with you on a fix and a coordinated disclosure date. We credit reporters in the release notes unless they prefer to remain anonymous.
 
 Until `security@infini.dev` is live, send disclosures via GitHub's private vulnerability reporting at:
-**https://github.com/NickAiNYC/infini/security/advisories/new**
+**https://github.com/NickAltstein/infini/security/advisories/new**
 
 ## Scope
 
@@ -61,4 +61,4 @@ We will not delay disclosure past 90 days from initial report unless the reporte
 
 ## History
 
-No security advisories have been issued yet. Once they are, they will be listed at https://github.com/NickAiNYC/infini/security/advisories.
+No security advisories have been issued yet. Once they are, they will be listed at https://github.com/NickAltstein/infini/security/advisories.

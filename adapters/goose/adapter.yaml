@@ -25,4 +25,4 @@ capabilities:
 install:
   pip: infini-cli[goose]
 
-repo: https://github.com/NickAiNYC/infini/tree/main/adapters/goose
+repo: https://github.com/NickAltstein/infini/tree/main/adapters/goose

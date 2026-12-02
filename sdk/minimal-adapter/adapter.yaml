@@ -25,4 +25,4 @@ capabilities:
 install:
   pip: infini-cli[minimal]
 
-repo: https://github.com/NickAiNYC/infini/tree/main/sdk/minimal-adapter
+repo: https://github.com/NickAltstein/infini/tree/main/sdk/minimal-adapter

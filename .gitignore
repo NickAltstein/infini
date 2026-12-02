@@ -55,3 +55,4 @@ Thumbs.db
 
 # Build artifacts
 cli/src/infini_cli.egg-info/
+*.log

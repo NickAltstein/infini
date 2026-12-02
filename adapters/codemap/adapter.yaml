@@ -29,4 +29,4 @@ capabilities:
 install:
   brew: JordanCoin/tap/codemap
 
-repo: https://github.com/NickAiNYC/infini/tree/main/adapters/codemap
+repo: https://github.com/NickAltstein/infini/tree/main/adapters/codemap

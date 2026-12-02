@@ -13,8 +13,9 @@ from __future__ import annotations
 
 import json
 import subprocess
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Self
 
 # Tool registry — maps tool name → function
 _TOOLS: dict[str, dict] = {}
@@ -96,7 +97,7 @@ def fs_read(path: str) -> dict:
 @tool("terminal.run", "Run a shell command and return output")
 def terminal_run(command: str) -> dict:
     result = subprocess.run(
-        command, shell=True, capture_output=True, text=True, timeout=120
+        command, check=False, shell=True, capture_output=True, text=True, timeout=120
     )
     return {
         "exit_code": result.returncode,
@@ -480,7 +481,7 @@ class McpToolRuntime:
             server.close()
         self._by_tool.clear()
 
-    def __enter__(self) -> "McpToolRuntime":
+    def __enter__(self) -> Self:
         self.start()
         return self
 

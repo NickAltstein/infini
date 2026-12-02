@@ -82,10 +82,11 @@ CREATE INDEX IF NOT EXISTS idx_messages_task ON messages(task_id);
 
 def get_db(db_path: str | None = None) -> sqlite3.Connection:
     """Get a SQLite connection. Initializes the DB on first call."""
-    path = db_path or DEFAULT_DB_PATH
+    path = db_path or os.environ.get("INFINI_DB_PATH") or DEFAULT_DB_PATH
     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(path)
+    conn = sqlite3.connect(path, timeout=10.0)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA busy_timeout=10000")
     conn.execute("PRAGMA journal_mode=WAL")
     # FK enforcement is off by default — we keep it off for robustness
     # (messages may reference task IDs from other sessions)

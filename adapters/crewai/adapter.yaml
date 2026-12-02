@@ -25,4 +25,4 @@ capabilities:
 install:
   pip: infini-cli[crewai]
 
-repo: https://github.com/NickAiNYC/infini/tree/main/adapters/crewai
+repo: https://github.com/NickAltstein/infini/tree/main/adapters/crewai

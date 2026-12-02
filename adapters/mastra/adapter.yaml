@@ -25,4 +25,4 @@ capabilities:
 install:
   pip: infini-cli[mastra]
 
-repo: https://github.com/NickAiNYC/infini/tree/main/adapters/mastra
+repo: https://github.com/NickAltstein/infini/tree/main/adapters/mastra

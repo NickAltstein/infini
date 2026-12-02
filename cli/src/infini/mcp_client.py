@@ -18,10 +18,16 @@ import json
 import subprocess
 import sys
 import threading
-from typing import Any
+from importlib.metadata import PackageNotFoundError
+from importlib.metadata import version as _pkg_version
+from typing import Any, Self
 
 PROTOCOL_VERSION = "2025-03-26"
-CLIENT_INFO = {"name": "infini-cli", "version": "1.1.0"}
+try:
+    _CLIENT_VERSION = _pkg_version("infini-cli")
+except PackageNotFoundError:
+    _CLIENT_VERSION = "1.2.0"
+CLIENT_INFO = {"name": "infini-cli", "version": _CLIENT_VERSION}
 
 
 class McpError(Exception):
@@ -45,7 +51,7 @@ class McpToolError(McpError):
 
 
 class _Pending:
-    __slots__ = ("event", "result", "error")
+    __slots__ = ("error", "event", "result")
 
     def __init__(self) -> None:
         self.event = threading.Event()
@@ -163,7 +169,7 @@ class McpStdioClient:
                 proc.kill()
         self._fail_all_pending(McpUnavailableError("MCP session closed"))
 
-    def __enter__(self) -> "McpStdioClient":
+    def __enter__(self) -> Self:
         self.start()
         return self
 

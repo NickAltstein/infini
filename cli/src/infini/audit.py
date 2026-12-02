@@ -6,11 +6,9 @@ with actionable fix suggestions.
 """
 from __future__ import annotations
 
-import os
 from dataclasses import dataclass, field
-from datetime import datetime, timezone, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
 
 
 @dataclass
@@ -234,10 +232,10 @@ def _check_activity(signal: AuditSignal, project_dir: Path) -> None:
     if runs_dir.is_dir():
         run_files = list(runs_dir.rglob("run.json"))
         if run_files:
-            now = datetime.now(timezone.utc)
+            now = datetime.now(UTC)
             for rf in run_files:
                 try:
-                    mtime = datetime.fromtimestamp(rf.stat().st_mtime, tz=timezone.utc)
+                    mtime = datetime.fromtimestamp(rf.stat().st_mtime, tz=UTC)
                     if (now - mtime) < timedelta(days=7):
                         signal.found = True
                         signal.detail = f"Recent run: {rf.relative_to(project_dir)}"
@@ -253,7 +251,7 @@ def _check_activity(signal: AuditSignal, project_dir: Path) -> None:
             import subprocess
             result = subprocess.run(
                 ["git", "log", "--oneline", "--since=7 days ago", "--format=%h"],
-                cwd=str(project_dir), capture_output=True, text=True, timeout=5,
+                check=False, cwd=str(project_dir), capture_output=True, text=True, timeout=5,
             )
             if result.returncode == 0 and result.stdout.strip():
                 commits = result.stdout.strip().split("\n")

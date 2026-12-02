@@ -1,3 +1,5 @@
+> Historical draft, not current.
+
 # INFINI — Portable Agent Loop Spec
 
 > Write agent logic once. Run it on 4 engines. Verify it for real.

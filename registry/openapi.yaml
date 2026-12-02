@@ -6,7 +6,7 @@ info:
     The catalog for portable agent intelligence. Discover, share, and install
     agent Loopfiles that work on any framework.
   contact:
-    url: https://github.com/NickAiNYC/infini
+    url: https://github.com/NickAltstein/infini
   license:
     name: MIT
     url: https://opensource.org/licenses/MIT

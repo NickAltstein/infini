@@ -94,7 +94,7 @@ path — no manual `twine upload` needed.
 
 ### 6. Create a GitHub Release
 
-Go to https://github.com/NickAiNYC/infini/releases/new and create a
+Go to https://github.com/NickAltstein/infini/releases/new and create a
 release from the tag you just pushed. Paste the relevant section from
 `CHANGELOG.md` as the release notes.
 

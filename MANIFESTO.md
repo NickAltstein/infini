@@ -109,6 +109,6 @@ Each of these won by being *boring*, *portable*, and *open*. INFINI intends to b
 - **Improve it** until verification passes consistently.
 - **Open an RFC** if the spec is missing something you need.
 
-We are shipping first. Join us.
+Join us.
 
 **Loops that don't end. Loops that improve.**

@@ -1,3 +1,5 @@
+> Historical draft, not current.
+
 # Show HN: INFINI - Docker for AI Agents (Open Portability Standard)
 
 Hey HN,

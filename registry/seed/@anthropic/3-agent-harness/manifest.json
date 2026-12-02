@@ -5,7 +5,7 @@
   "description": "Anthropic-style 3-agent coding harness: Planner→Generator→Evaluator with Playwright UI testing, repair loop, and premature-victory prevention.",
   "author": {
     "name": "INFINI Team",
-    "url": "https://github.com/NickAiNYC/infini"
+    "url": "https://github.com/NickAltstein/infini"
   },
   "license": "MIT",
   "keywords": ["coding", "autonomous", "3-agent", "playwright", "harness", "anthropic"],

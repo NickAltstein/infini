@@ -3,6 +3,7 @@
 Provides drop-in settlement hooks for LangGraph, ElizaOS, and CrewAI.
 """
 from __future__ import annotations
+
 from typing import Any
 
 
@@ -23,7 +24,7 @@ class InfiniSettlement:
 
     def attach_to_graph(self, graph_builder: Any) -> Any:
         """Attach Infini escrow and verification settlement hooks to a graph or crew."""
-        setattr(graph_builder, "_infini_settlement", self)
+        graph_builder._infini_settlement = self
         return graph_builder
 
 

@@ -12,9 +12,14 @@ from pathlib import Path
 
 from rich.console import Console
 
-from .parse import parse_file
-from .trace import load_trace, save_trace, new_trace, add_step, add_verification, finalize_trace
-from .mock import mock_execute, mock_verify
+from .mock import mock_execute
+from .trace import (
+    add_step,
+    finalize_trace,
+    load_trace,
+    new_trace,
+    save_trace,
+)
 
 console = Console()
 
@@ -135,7 +140,7 @@ def replay(
         output_dir = f"runs/replay-{from_step}"
     out_path = save_trace(replay_trace, Path(output_dir) / "run.json")
     if verbose:
-        console.print(f"\n[green]✓ replay complete[/green]")
+        console.print("\n[green]✓ replay complete[/green]")
         console.print(f"[dim]  original: {trace_path}[/dim]")
         console.print(f"[dim]  replay:   {out_path}[/dim]")
         console.print(f"[dim]  diff:     infini diff {trace_path} {out_path}[/dim]")

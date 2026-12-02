@@ -1,7 +1,7 @@
 # Scaling INFINI: How we built a serverless agent orchestration layer using SQLite and survived
 
 **Date:** 2026-06-28
-**Author:** NickAiNYC
+**Author:** NickAltstein
 
 ---
 
@@ -75,7 +75,7 @@ The core is 680 lines. The full CLI (including all commands, the engine, the liv
 ## Try It
 
 ```bash
-git clone https://github.com/NickAiNYC/infini
+git clone https://github.com/NickAltstein/infini
 cd infini
 pip install -e './cli[dev]'
 infini setup
@@ -86,4 +86,4 @@ No API key needed. No Redis. No Kafka. Just SQLite and Python.
 
 ---
 
-*INFINI is open source (MIT + CC-BY-4.0). We were inspired by the best. We credit them all. [Star the repo](https://github.com/NickAiNYC/infini) if you want agents to be portable and inspectable.*
+*INFINI is open source (MIT + CC-BY-4.0). We were inspired by the best. We credit them all. [Star the repo](https://github.com/NickAltstein/infini) if you want agents to be portable and inspectable.*

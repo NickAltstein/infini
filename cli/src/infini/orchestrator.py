@@ -1,19 +1,15 @@
-"""3-Agent orchestration: Planner, Worker, Inspector.
+"""Simulated Planner/Worker/Inspector demo using the SQLite task bus.
 
-Attribution: 3-Agent Model from Superpowers / claude-task-master.
-All 3 agents communicate only via the SQLite messages table.
-No shared memory corruption.
+All three roles run sequentially in-process and record simulated outputs
+to the SQLite tasks/messages tables. This is a demo, not live multi-agent
+execution.
 """
 from __future__ import annotations
 
 import json
-import subprocess
-import tempfile
 from pathlib import Path
 
-from . import task_manager
-from . import memory
-from .db import get_db
+from . import memory, task_manager
 
 
 def run_planned(
@@ -23,16 +19,14 @@ def run_planned(
     output_dir: str = "runs/latest",
     verbose: bool = True,
 ) -> dict:
-    """Run a loop with 3-agent orchestration.
+    """Run a simulated Planner/Worker/Inspector demo.
 
     Planner → writes plan.md with checklist
-    Worker → reads checklist, executes, updates tasks table
-    Inspector → reviews Worker's output, writes review.md
+    Worker → records simulated step outputs in the tasks table
+    Inspector → writes review.md with a simulated verdict
 
     All communication via SQLite messages table.
     """
-    run_id = f"R-{loopfile_name}"
-
     # Create the root task
     root = task_manager.create_task(
         title=f"Execute: {loopfile_name}",
@@ -42,7 +36,7 @@ def run_planned(
     run_task_id = root["id"]
 
     if verbose:
-        print(f"▶ orchestrator: created task {run_task_id}")
+        print(f"▶ orchestrator (simulated): created task {run_task_id}")
         print(f"▶ objective: {objective}")
 
     # ── Phase 1: Planner ──
@@ -83,47 +77,47 @@ def run_planned(
         )
         task_manager.ack_task(step_task["id"], "worker")
 
-        # Worker executes (in mock mode, just log)
-        result = f"Step {step_id} ({step_name}) executed via {step_action}"
+        # Simulated step output (does not invoke an LLM or runtime engine)
+        result = f"[simulated] Step {step_id} ({step_name}) via {step_action}"
         task_manager.complete_task(step_task["id"], result)
         memory.store_run_output(loopfile_name, step_id, step_name, result)
         worker_results.append({"step": step_id, "result": result})
 
-        task_manager.send_message(run_task_id, "worker", f"Completed {step_id}: {step_name}", "result")
+        task_manager.send_message(run_task_id, "worker", f"Simulated {step_id}: {step_name}", "result")
 
         if verbose:
-            print(f"  ✓ worker: {step_id} {step_name}")
+            print(f"  ✓ worker (simulated): {step_id} {step_name}")
 
     (output_dir_path / "worker-output.json").write_text(json.dumps(worker_results, indent=2))
 
     if verbose:
-        print(f"▶ worker: completed {len(worker_results)} steps")
+        print(f"▶ worker (simulated): recorded {len(worker_results)} steps")
 
     # ── Phase 3: Inspector ──
     inspect_task = task_manager.create_task(
         title="Review worker output",
-        body="Review all step results for correctness and completeness.",
+        body="Record simulated review of step results.",
         assigned_to="inspector",
         parent_id=run_task_id,
     )
     task_manager.ack_task(inspect_task["id"], "inspector")
 
-    review_text = f"# Review: {loopfile_name}\n\n"
-    review_text += f"## Steps reviewed: {len(worker_results)}\n\n"
+    review_text = f"# Simulated Review: {loopfile_name}\n\n"
+    review_text += f"## Steps recorded: {len(worker_results)}\n\n"
     for r in worker_results:
         review_text += f"### {r['step']}\n{r['result']}\n\n"
-    review_text += "## Verdict\nAll steps executed. Output stored in worker-output.json.\n"
+    review_text += "## Verdict (Simulated)\nSimulated demo only — steps were not executed by a live engine. Output stored in worker-output.json.\n"
 
     (output_dir_path / "review.md").write_text(review_text)
 
-    task_manager.complete_task(inspect_task["id"], "Review complete. All steps passed.")
-    memory.store_lesson(f"Inspection complete for {loopfile_name}: all steps passed", {"loopfile": loopfile_name, "phase": "inspect"})
+    task_manager.complete_task(inspect_task["id"], "Simulated review complete (demo only).")
+    memory.store_lesson(f"Simulated inspection complete for {loopfile_name}", {"loopfile": loopfile_name, "phase": "inspect"})
 
     if verbose:
-        print(f"▶ inspector: wrote review.md")
+        print("▶ inspector (simulated): wrote review.md")
 
     # Complete the root task
-    task_manager.complete_task(run_task_id, f"Run complete: {len(worker_results)} steps executed and reviewed.")
+    task_manager.complete_task(run_task_id, f"Simulated run complete: {len(worker_results)} steps recorded.")
 
     return {
         "run_id": run_task_id,
@@ -131,5 +125,5 @@ def run_planned(
         "plan": str(output_dir_path / "plan.md"),
         "output": str(output_dir_path / "worker-output.json"),
         "review": str(output_dir_path / "review.md"),
-        "outcome": "verified",
+        "outcome": "simulated",
     }

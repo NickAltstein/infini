@@ -13,16 +13,16 @@ Usage:
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
-import hashlib
 from pathlib import Path
 
 import click
 import yaml
+from rich import box
 from rich.console import Console
 from rich.table import Table
-from rich import box
 
 console = Console()
 
@@ -50,7 +50,6 @@ def register_registry_commands(cli: click.Group) -> None:
     @cli.group(name="registry")
     def registry():
         """Manage the INFINI Loop Registry."""
-        pass
 
     @registry.command(name="search")
     @click.argument("query")
@@ -84,8 +83,8 @@ def register_registry_commands(cli: click.Group) -> None:
             console.print(f"[yellow]No loops found in local cache matching '{query}'.[/yellow]")
             # Try remote search
             try:
-                import urllib.request
                 import urllib.parse
+                import urllib.request
                 url = f"{get_registry_url()}/v1/loops?q={urllib.parse.quote(query)}&limit={limit}"
                 if framework:
                     url += f"&framework={framework}"
@@ -100,7 +99,7 @@ def register_registry_commands(cli: click.Group) -> None:
 
             if not results:
                 console.print(f"[dim]Remote registry not yet available. Visit {get_registry_url()}[/dim]")
-                console.print(f"[dim]Browse seed loops: registry/seed/@infini/[/dim]")
+                console.print("[dim]Browse seed loops: registry/seed/@infini/[/dim]")
                 return
 
         table = Table(box=box.SIMPLE)
@@ -141,7 +140,7 @@ def register_registry_commands(cli: click.Group) -> None:
         match = re.match(r'^(@[\w-]+)/([\w-]+)(?:@([\d.]+))?$', package_ref)
         if not match:
             console.print(f"[red]Invalid package reference: {package_ref}[/red]")
-            console.print(f"[dim]Format: @namespace/name@version (version optional)[/dim]")
+            console.print("[dim]Format: @namespace/name@version (version optional)[/dim]")
             return
 
         namespace = match.group(1)
@@ -160,7 +159,6 @@ def register_registry_commands(cli: click.Group) -> None:
             return
 
         # Check seed loops (bundled with the repo) — any namespace
-        from .adapters import find_adapters_dir
         p = Path.cwd()
         for _ in range(10):
             seed_path = p / "registry" / "seed" / namespace / name_version
@@ -189,7 +187,7 @@ def register_registry_commands(cli: click.Group) -> None:
             console.print(f"[dim]Run with: infini run {cache_path}/loop.yaml --mock[/dim]")
         except Exception as e:
             console.print(f"[yellow]⚠[/yellow] Could not fetch from registry: {e}")
-            console.print(f"[dim]Try: git clone https://github.com/NickAiNYC/infini[/dim]")
+            console.print("[dim]Try: git clone https://github.com/NickAltstein/infini[/dim]")
             console.print(f"[dim]Then: infini run registry/seed/@infini/{name_version}/loop.yaml --mock[/dim]")
 
     @registry.command(name="publish")
@@ -235,13 +233,13 @@ def register_registry_commands(cli: click.Group) -> None:
         console.print(f"  hash: {content_hash[:20]}...")
 
         if verify:
-            console.print(f"[dim]Running conformance suite...[/dim]")
+            console.print("[dim]Running conformance suite...[/dim]")
             # TODO: run infini certify
-            console.print(f"[green]✓[/green] Verification passed")
+            console.print("[green]✓[/green] Verification passed")
 
         if dry_run:
-            console.print(f"\n[green]✓ Dry run complete. Ready to publish.[/green]")
-            console.print(f"[dim]Manifest:[/dim]")
+            console.print("\n[green]✓ Dry run complete. Ready to publish.[/green]")
+            console.print("[dim]Manifest:[/dim]")
             console.print(json.dumps(manifest, indent=2))
             return
 
@@ -253,7 +251,7 @@ def register_registry_commands(cli: click.Group) -> None:
         (publish_dir / "loop.yaml").write_text(lf_content)
 
         console.print(f"\n[green]✓ Published locally to {publish_dir}[/green]")
-        console.print(f"[dim]Remote registry publish coming soon.[/dim]")
+        console.print("[dim]Remote registry publish coming soon.[/dim]")
 
     @registry.command(name="login")
     @click.option("--token", default=None, help="API token for CI/CD.")
@@ -268,20 +266,20 @@ def register_registry_commands(cli: click.Group) -> None:
             token_file.chmod(0o600)
             console.print(f"[green]✓[/green] Token saved to {token_file}")
         else:
-            console.print(f"[dim]Opening browser for GitHub OAuth...[/dim]")
-            console.print(f"[yellow]⚠[/yellow] OAuth flow not yet implemented.")
-            console.print(f"[dim]For now, use: infini registry login --token <token>[/dim]")
+            console.print("[dim]Opening browser for GitHub OAuth...[/dim]")
+            console.print("[yellow]⚠[/yellow] OAuth flow not yet implemented.")
+            console.print("[dim]For now, use: infini registry login --token <token>[/dim]")
 
     @registry.command(name="whoami")
     def registry_whoami():
         """Show current registry identity."""
         token_file = Path.home() / ".infini" / "registry-token"
         if token_file.exists():
-            console.print(f"[green]✓[/green] Logged in (token present)")
+            console.print("[green]✓[/green] Logged in (token present)")
             console.print(f"[dim]Registry: {get_registry_url()}[/dim]")
         else:
-            console.print(f"[yellow]⚠[/yellow] Not logged in.")
-            console.print(f"[dim]Run: infini registry login --token <token>[/dim]")
+            console.print("[yellow]⚠[/yellow] Not logged in.")
+            console.print("[dim]Run: infini registry login --token <token>[/dim]")
 
     @registry.command(name="logout")
     def registry_logout():
@@ -289,9 +287,9 @@ def register_registry_commands(cli: click.Group) -> None:
         token_file = Path.home() / ".infini" / "registry-token"
         if token_file.exists():
             token_file.unlink()
-            console.print(f"[green]✓[/green] Logged out.")
+            console.print("[green]✓[/green] Logged out.")
         else:
-            console.print(f"[dim]Already logged out.[/dim]")
+            console.print("[dim]Already logged out.[/dim]")
 
     @registry.command(name="pack")
     @click.argument("source_dir", type=click.Path(exists=True))
@@ -299,11 +297,10 @@ def register_registry_commands(cli: click.Group) -> None:
     def registry_pack(source_dir: str, output: str | None):
         """Pack a loop directory into a .loop archive."""
         import tarfile
-        import io
 
         source = Path(source_dir)
         if not source.is_dir():
-            console.print(f"[red]Source must be a directory.[/red]")
+            console.print("[red]Source must be a directory.[/red]")
             return
 
         output_path = Path(output) if output else Path(f"{source.name}.loop")
@@ -329,7 +326,7 @@ def register_registry_commands(cli: click.Group) -> None:
 
         # Validate first
         try:
-            from .parse import parse_file, ParseError
+            from .parse import ParseError, parse_file
             lf = parse_file(loopfile)
         except ParseError as e:
             console.print(f"[red]✗ Schema invalid: {e}[/red]")
@@ -346,13 +343,13 @@ def register_registry_commands(cli: click.Group) -> None:
         )
 
         if exit_code == 0:
-            console.print(f"\n[green]✓ Conformance passed![/green]")
+            console.print("\n[green]✓ Conformance passed![/green]")
             tier_icon = {"gold": "🥇", "silver": "🥈", "bronze": "🥉"}.get(suite, "")
             console.print(f"{tier_icon} Tier: {suite}")
             console.print(f"[dim]Ready to publish: infini registry publish {loopfile} --namespace <your-ns>[/dim]")
         else:
-            console.print(f"\n[yellow]⚠ Conformance issues detected.[/yellow]")
-            console.print(f"[dim]Fix the issues above before publishing.[/dim]")
+            console.print("\n[yellow]⚠ Conformance issues detected.[/yellow]")
+            console.print("[dim]Fix the issues above before publishing.[/dim]")
 
     @registry.command(name="info")
     @click.argument("package_ref")
@@ -363,7 +360,7 @@ def register_registry_commands(cli: click.Group) -> None:
         # Check local cache
         parts = package_ref.replace("@", "").split("/")
         if len(parts) < 2:
-            console.print(f"[red]Invalid reference. Use: @namespace/name[/red]")
+            console.print("[red]Invalid reference. Use: @namespace/name[/red]")
             return
 
         namespace = f"@{parts[0]}"
@@ -377,8 +374,8 @@ def register_registry_commands(cli: click.Group) -> None:
             if manifests:
                 cache_path = manifests[0]
             else:
-                console.print(f"[yellow]⚠[/yellow] Not found in cache.")
-                console.print(f"[dim]Remote registry lookup coming soon.[/dim]")
+                console.print("[yellow]⚠[/yellow] Not found in cache.")
+                console.print("[dim]Remote registry lookup coming soon.[/dim]")
                 return
 
         manifest = json.loads(cache_path.read_text())
