@@ -20,7 +20,7 @@ We just got the CI pipeline green with conformance tests proving identical trace
 
 The spec is CC-BY-4.0. We aren't trying to replace LangGraph or CrewAI; we just think the orchestration layer shouldn't be proprietary.
 
-Repo: https://github.com/NickAiNYC/infini
+Repo: https://github.com/NickAltstein/infini
 Docs & Spec: https://infini.dev
 
 Would love your thoughts, especially from folks who've felt the pain of migrating an agent stack. What frameworks should we write adapters for next?
