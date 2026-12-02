@@ -103,7 +103,7 @@ I want to be precise because HN will ask:
 ## Getting started
 
 ```bash
-git clone https://github.com/NickAiNYC/infini
+git clone https://github.com/NickAltstein/infini
 cd infini
 pip install -e './cli[dev]'
 infini audit .

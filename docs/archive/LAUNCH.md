@@ -4,7 +4,7 @@
 
 > Write agent logic once. Run it on 4 engines. Verify it for real.
 
-**GitHub:** [github.com/NickAiNYC/infini](https://github.com/NickAiNYC/infini)
+**GitHub:** [github.com/NickAltstein/infini](https://github.com/NickAltstein/infini)
 
 ---
 
@@ -146,9 +146,9 @@ and affordable.**
 - **Feedback** — Open an issue. Tell me what's wrong, what's missing,
   or what's confusing.
 
-[GitHub](https://github.com/NickAiNYC/infini) ·
-[Spec](https://github.com/NickAiNYC/infini/blob/main/spec/loopfile-v1.md) ·
-[Contributing](https://github.com/NickAiNYC/infini/blob/main/CONTRIBUTING.md)
+[GitHub](https://github.com/NickAltstein/infini) ·
+[Spec](https://github.com/NickAltstein/infini/blob/main/spec/loopfile-v1.md) ·
+[Contributing](https://github.com/NickAltstein/infini/blob/main/CONTRIBUTING.md)
 
 ---
 

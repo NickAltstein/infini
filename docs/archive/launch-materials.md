@@ -19,7 +19,7 @@ infini run loop.yaml --engine=openclaw
 
 the Dockerfile for AI agents. open standard, not another framework.
 
-github.com/NickAiNYC/infini
+github.com/NickAltstein/infini
 ```
 
 ### Tweet 2 — The problem
@@ -31,7 +31,7 @@ LangChain. CrewAI. AutoGen. OpenAI Agents SDK.
 
 INFINI is the Loopfile — a portable spec for agent loops. write once, run on any engine.
 
-github.com/NickAiNYC/infini
+github.com/NickAltstein/infini
 ```
 
 ### Tweet 3 — The demo
@@ -43,7 +43,7 @@ infini ui renders it as a 3D node graph — rotate, zoom, click any node, see th
 
 this is what "inspectable AI" looks like.
 
-github.com/NickAiNYC/infini
+github.com/NickAltstein/infini
 ```
 
 ### Tweet 4 — The ecosystem
@@ -59,7 +59,7 @@ it's an early open standard with:
 → eternal memory (SQLite FTS5)
 → 3-agent orchestration
 
-github.com/NickAiNYC/infini
+github.com/NickAltstein/infini
 ```
 
 ### Tweet 5 — The ask
@@ -71,7 +71,7 @@ and the first LangGraph adapter.
 
 and the first Mastra adapter.
 
-one external adapter is worth more than five new RFCs. the SDK is ready. github.com/NickAiNYC/infini
+one external adapter is worth more than five new RFCs. the SDK is ready. github.com/NickAltstein/infini
 ```
 
 ---
@@ -108,7 +108,7 @@ This is early. I'm not claiming it's production-ready. I'm claiming the shape is
 
 If you build agents and you're tired of framework lock-in, take a look. The SDK is ready.
 
-https://github.com/NickAiNYC/infini
+https://github.com/NickAltstein/infini
 ```
 
 ---
@@ -147,7 +147,7 @@ What I'm looking for:
 - Feedback on the spec
 - Contributors who want to build the ecosystem
 
-The repo: https://github.com/NickAiNYC/infini
+The repo: https://github.com/NickAltstein/infini
 
 I'd rather have one real external adapter than 100 more files in the repo. If you've ever been burned by agent framework lock-in, this is for you.
 ```
@@ -199,7 +199,7 @@ Engines will keep multiplying. Models will keep getting cheaper. Verification wi
 
 The team that owns the portable format owns the category. I'm trying to be that team — openly, honestly, and without hype.
 
-The repo is at https://github.com/NickAiNYC/infini. If you build agents and you're tired of framework lock-in, take a look. The SDK is ready.
+The repo is at https://github.com/NickAltstein/infini. If you build agents and you're tired of framework lock-in, take a look. The SDK is ready.
 ```
 
 ---

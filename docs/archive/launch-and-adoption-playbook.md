@@ -26,7 +26,7 @@ The portability proof: same Loopfile → reference engine + LangGraph → both v
 
 Demo: https://asciinema.org/a/f0AuaBa237gzdT2K
 
-Repo: https://github.com/NickAiNYC/infini
+Repo: https://github.com/NickAltstein/infini
 
 ```bash
 pip install infini-cli
@@ -36,7 +36,7 @@ infini run examples/golden-research-assistant/research-loop.yaml --mock
 What would make you adopt a standard like this? What's the dealbreaker?
 
 **First comment:**
-Link to the repo: https://github.com/NickAiNYC/infini
+Link to the repo: https://github.com/NickAltstein/infini
 The side-by-side demo script: `bash scripts/demo-side-by-side.sh`
 
 ---
@@ -93,7 +93,7 @@ pip install infini-cli
 infini run examples/golden-research-assistant/research-loop.yaml --mock
 ```
 
-Repo: https://github.com/NickAiNYC/infini
+Repo: https://github.com/NickAltstein/infini
 
 Same Loopfile. Two engines. Verified. Semantic scores. Real confidence.
 
@@ -112,7 +112,7 @@ Traces first. Portability second. Lock-in never.
 
 Write once. Run anywhere. Debug everywhere.
 
-https://github.com/NickAiNYC/infini
+https://github.com/NickAltstein/infini
 
 ---
 
@@ -139,7 +139,7 @@ What's honest:
 If you're building agents and tired of framework lock-in, take a look.
 
 Demo: https://asciinema.org/a/f0AuaBa237gzdT2K
-Repo: https://github.com/NickAiNYC/infini
+Repo: https://github.com/NickAltstein/infini
 
 #AI #OpenSource #AgentFrameworks #DeveloperTools #Standards
 
@@ -162,7 +162,7 @@ infini run examples/golden-research-assistant/research-loop.yaml --mock
 ```
 
 Demo: https://asciinema.org/a/f0AuaBa237gzdT2K
-Repo: https://github.com/NickAiNYC/infini
+Repo: https://github.com/NickAltstein/infini
 
 **r/AI_Agents:**
 
@@ -202,7 +202,7 @@ Hi [name],
 
 I saw your post about [specific problem they mentioned]. I've been working on something that tries to solve exactly that — a portable format for agent workflows that runs on any framework.
 
-The project is INFINI (github.com/NickAiNYC/infini). The core idea is a declarative Loopfile that works on LangGraph, the INFINI reference engine, and (soon) CrewAI.
+The project is INFINI (github.com/NickAltstein/infini). The core idea is a declarative Loopfile that works on LangGraph, the INFINI reference engine, and (soon) CrewAI.
 
 The portability proof is real: the same Loopfile produces identical traces on both the reference engine and LangGraph. Both verified.
 
@@ -231,8 +231,8 @@ I'm building INFINI — an open standard for portable agent workflows. We have a
 
 The adapter is ~300 lines of Python. We have a minimal-adapter template and a conformance suite. If you're interested, I can write the initial PR.
 
-Repo: https://github.com/NickAiNYC/infini
-SDK: https://github.com/NickAiNYC/infini/tree/main/sdk
+Repo: https://github.com/NickAltstein/infini
+SDK: https://github.com/NickAltstein/infini/tree/main/sdk
 
 Let me know if this is something you'd consider.
 
@@ -256,7 +256,7 @@ What's working:
 
 The bet: engines will keep multiplying. Whoever owns the portable format owns the category. INFINI is the first project to demonstrate actual cross-framework portability.
 
-Repo: https://github.com/NickAiNYC/infini
+Repo: https://github.com/NickAltstein/infini
 Demo: https://asciinema.org/a/f0AuaBa237gzdT2K
 
 Would love to chat about the space.
@@ -286,7 +286,7 @@ Nick
 **Onboarding flow:**
 
 ```bash
-git clone https://github.com/NickAiNYC/infini
+git clone https://github.com/NickAltstein/infini
 cd infini
 python -m venv venv && source venv/bin/activate
 pip install -e './cli[dev]'

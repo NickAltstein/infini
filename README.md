@@ -6,7 +6,7 @@ A local-first loop runner: a `Loopfile` with budget limits, a stagnation stop (`
 
 [![INFINI CI](https://github.com/NickAltstein/infini/actions/workflows/infini-ci.yml/badge.svg)](https://github.com/NickAltstein/infini/actions/workflows/infini-ci.yml)
 
-The package is `infini-cli` (currently `1.2.0` in this repository; PyPI's latest `infini-cli` is `1.1.0` until `1.2.0` is published). The `infini` name on PyPI belongs to a different project.
+The package is `infini-cli`. The published PyPI release is `1.1.0`; newer work on `main` (version `1.2.0` in `pyproject.toml`) is unreleased. The `infini` name on PyPI belongs to a different project.
 
 ---
 
