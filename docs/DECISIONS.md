@@ -49,7 +49,7 @@ the agent to a specific model.
   additive — engines may prepend system prompts)
 - Increases Loopfile size, especially for multi-agent loops
 
-**Related:** [RFC-0012](https://github.com/NickAiNYC/infini/issues/new?template=rfc.md) — Prompt field semantics (proposed)
+**Related:** [RFC-0012](https://github.com/NickAltstein/infini/issues/new?template=rfc.md) — Prompt field semantics (proposed)
 
 ---
 

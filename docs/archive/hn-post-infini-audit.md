@@ -1,3 +1,5 @@
+> Historical draft, not current.
+
 # Show HN: INFINI — Audit your agent project for loop portability (0-100 score)
 
 I built a CLI tool called INFINI. It does two things:

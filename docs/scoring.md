@@ -6,7 +6,7 @@ This document rigorously defines every score and metric printed by the INFINI CL
 
 ## 1. Project Readiness Audit Score (`infini audit`)
 
-The `infini audit` command inspects a target project directory for production-grade loop infrastructure signals. It produces a deterministic 0–100 Readiness Score.
+The `infini audit` command inspects a target project directory for loop infrastructure signals. It produces a deterministic 0–100 Readiness Score.
 
 ### Mathematical Formula
 

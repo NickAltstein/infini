@@ -1,3 +1,5 @@
+> Historical draft, not current.
+
 # Adopters
 
 > *Planned. Open a PR to add your team.*

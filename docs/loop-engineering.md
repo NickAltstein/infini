@@ -99,6 +99,6 @@ INFINI is a specification and CLI for defining portable, verifiable loops.
 - Write a Loopfile once
 - Run it on 4 engines (Reference, LangGraph, Local, Codemap)
 - Verify it for real (`:exists`, `:exit_zero`)
-- [GitHub](https://github.com/NickAiNYC/infini)
+- [GitHub](https://github.com/NickAltstein/infini)
 - [Tutorial](tutorial.md)
 - [Comparison](comparison.md)

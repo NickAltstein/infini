@@ -9,7 +9,7 @@ How INFINI is governed and how spec decisions are made.
 ## The short version
 
 - The spec is CC-BY-4.0. Anyone can implement it.
-- The repo is maintained by NickAiNYC and INFINI contributors.
+- The repo is maintained by NickAltstein and INFINI contributors.
 - Spec changes go through RFCs. See [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 - Two-week minimum review on any RFC that touches conformance.
 - Major version bumps (`1.x → 2.0`) require a published migration guide. See [`spec/migration.md`](../spec/migration.md).

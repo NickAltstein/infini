@@ -189,7 +189,7 @@ def register_registry_commands(cli: click.Group) -> None:
             console.print(f"[dim]Run with: infini run {cache_path}/loop.yaml --mock[/dim]")
         except Exception as e:
             console.print(f"[yellow]⚠[/yellow] Could not fetch from registry: {e}")
-            console.print(f"[dim]Try: git clone https://github.com/NickAiNYC/infini[/dim]")
+            console.print(f"[dim]Try: git clone https://github.com/NickAltstein/infini[/dim]")
             console.print(f"[dim]Then: infini run registry/seed/@infini/{name_version}/loop.yaml --mock[/dim]")
 
     @registry.command(name="publish")

@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Run INFINI Guard
-        uses: NickAiNYC/infini/.github/actions/infini-guard@main
+        uses: NickAltstein/infini/.github/actions/infini-guard@main
         with:
           project-dir: '.'
           min-score: '50'

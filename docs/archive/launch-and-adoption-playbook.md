@@ -1,3 +1,5 @@
+> Historical draft, not current.
+
 # INFINI — Launch & Adoption Playbook
 
 > The code is done. The proof is real. Now go get users.

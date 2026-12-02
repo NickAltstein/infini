@@ -1,6 +1,6 @@
 # INFINI Conformance Suite
 
-[![CI Conformance](https://img.shields.io/github/actions/workflow/status/NickAiNYC/infini/infini-ci.yml?style=flat-square&branch=main&label=CI%20Conformance)](https://github.com/NickAiNYC/infini/actions)
+[![CI Conformance](https://img.shields.io/github/actions/workflow/status/NickAltstein/infini/infini-ci.yml?style=flat-square&branch=main&label=CI%20Conformance)](https://github.com/NickAltstein/infini/actions)
 [![Conformance Tests](https://img.shields.io/badge/conformance-8%2F8%20passing-brightgreen?style=flat-square)](tests/conformance/)
 
 The INFINI Conformance Suite validates that an engine or adapter faithfully implements the Loopfile v1.0 specification. Any runtime claiming INFINI compatibility must execute these canonical workflows and produce traces conforming to the standard trace schema.

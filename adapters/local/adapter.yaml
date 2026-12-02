@@ -27,4 +27,4 @@ install:
   brew: llama.cpp
   model: qwythos-9b-q4_k_m
 
-repo: https://github.com/NickAiNYC/infini/tree/main/adapters/local
+repo: https://github.com/NickAltstein/infini/tree/main/adapters/local

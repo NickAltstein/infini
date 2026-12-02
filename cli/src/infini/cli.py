@@ -89,7 +89,7 @@ def validate(loopfile: str):
 @cli.command()
 @click.argument("loopfile", type=click.Path(exists=True))
 @click.option("--mock/--live", default=True, help="Use mock LLM (default) or live execution.")
-@click.option("--plan", is_flag=True, help="Use 3-agent orchestration (Planner/Worker/Inspector).")
+@click.option("--plan", is_flag=True, help="Run simulated Planner/Worker/Inspector demo (does not execute steps).")
 @click.option("--engine", "-e", default="infini",
               type=click.Choice(["infini", "reference", "langgraph", "crewai", "autogen", "mastra", "openai-agents", "codemap"]),
               help="Execution engine: infini (default), reference, langgraph, crewai, autogen, mastra, openai-agents, codemap.")
@@ -195,7 +195,7 @@ def run(loopfile: str, mock: bool, plan: bool, engine: str, output: str, max_ite
         return
 
     if plan:
-        # 3-agent orchestration mode
+        # Simulated Planner/Worker/Inspector demo
         from .parse import to_dict
         steps_raw = to_dict(lf).get("STEPS", [])
         result = orchestrator.run_planned(
@@ -205,7 +205,7 @@ def run(loopfile: str, mock: bool, plan: bool, engine: str, output: str, max_ite
             output_dir=output,
             verbose=not quiet,
         )
-        console.print(f"\n[green]✓ orchestrated.[/green] plan: {result['plan']}")
+        console.print(f"\n[yellow]✓ simulated plan demo complete.[/yellow] plan: {result['plan']}")
         console.print(f"[dim]  output: {result['output']}[/dim]")
         console.print(f"[dim]  review: {result['review']}[/dim]")
         return

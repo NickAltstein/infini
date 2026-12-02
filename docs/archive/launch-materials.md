@@ -1,3 +1,5 @@
+> Historical draft, not current.
+
 # Launch Materials
 
 Ready-to-post content for the INFINI public launch. Copy-paste, don't edit.

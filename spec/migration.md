@@ -108,7 +108,7 @@ The INFINI Reference Engine supports the two most recent minor versions of the c
 If `infini migrate` fails on your Loopfile:
 
 1. Run `infini --debug migrate ./Loopfile > migrate.log`.
-2. Open an issue at `https://github.com/NickAiNYC/infini/issues`.
+2. Open an issue at `https://github.com/NickAltstein/infini/issues`.
 3. Attach `migrate.log` and the Loopfile (with secrets redacted).
 
 We treat migration failures as P0 bugs.

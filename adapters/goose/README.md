@@ -57,7 +57,7 @@ adapters/goose/
 
 ## Questions?
 
-Open a Discussion at https://github.com/NickAiNYC/infini/discussions
+Open a Discussion at https://github.com/NickAltstein/infini/discussions
 with the `adapters` label.
 
 ---

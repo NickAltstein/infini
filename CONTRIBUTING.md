@@ -50,7 +50,7 @@ as that adapter's maintainer.
 ## Local Development
 
 ```bash
-git clone https://github.com/NickAiNYC/infini
+git clone https://github.com/NickAltstein/infini
 cd infini
 
 # Create a virtual environment

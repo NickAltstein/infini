@@ -2,7 +2,7 @@
   "name": "openclaw",
   "owner": {
     "name": "INFINI Team",
-    "github": "NickAiNYC"
+    "github": "NickAltstein"
   },
   "license": "MIT",
   "status": "official",
@@ -13,7 +13,7 @@
   "last_certification": "2026-06-28T17:16:35Z",
   "certification_status": "certified",
   "compatibility_percentage": 66.7,
-  "repo": "https://github.com/NickAiNYC/infini/tree/main/adapters/openclaw",
+  "repo": "https://github.com/NickAltstein/infini/tree/main/adapters/openclaw",
   "tags": [
     "execution"
   ]

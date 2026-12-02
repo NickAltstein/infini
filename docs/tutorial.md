@@ -20,7 +20,7 @@ pip install infini-cli
 
 > Currently install from source while the package stabilizes:
 > ```bash
-> git clone https://github.com/NickAiNYC/infini
+> git clone https://github.com/NickAltstein/infini
 > cd infini
 > pip install -e './cli[dev]'
 > ```
@@ -169,6 +169,6 @@ verify it for real.**
 
 - [See the 60-second demo](demo.md) — a more realistic example
 - [Compare INFINI with other frameworks](comparison.md)
-- [Run on 4 engines](https://github.com/NickAiNYC/infini#also-runs-on-4-engines)
-- [Add INFINI Guard to your CI](https://github.com/NickAiNYC/infini#ci-integration-30-seconds)
+- [Run on 4 engines](https://github.com/NickAltstein/infini#also-runs-on-4-engines)
+- [Add INFINI Guard to your CI](https://github.com/NickAltstein/infini#ci-integration-30-seconds)
 - [Read the full spec](../spec/loopfile-v1.md)

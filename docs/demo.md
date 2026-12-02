@@ -93,7 +93,7 @@ Four engines. One Loopfile. Same trace shape.
 
 ```bash
 pip install infini-cli
-git clone https://github.com/NickAiNYC/infini
+git clone https://github.com/NickAltstein/infini
 cd infini
 infini run examples/squad-loop/Loopfile.yaml --engine infini --mock
 infini run examples/squad-loop/Loopfile.yaml --engine langgraph --mock
@@ -102,4 +102,4 @@ infini diff runs/reference/run.json runs/langgraph/run.json
 
 5 minutes. No API keys. No account.
 
-[Full tutorial](tutorial.md) · [Comparison](comparison.md) · [GitHub](https://github.com/NickAiNYC/infini)
+[Full tutorial](tutorial.md) · [Comparison](comparison.md) · [GitHub](https://github.com/NickAltstein/infini)

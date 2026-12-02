@@ -1,37 +1,38 @@
-# INFINI — Implementation Status (November 2026)
+# INFINI — Implementation Status (December 2026)
 
-This document honestly catalogs the implementation status, verified capabilities, test coverage, and deferred roadmap items of the INFINI project.
+This document catalogs the current implementation status, test coverage, and unbuilt or simulated parts of `infini-cli` (`1.2.0` in repo; `Status: alpha`).
 
 ---
 
 ## 1. Engine & Runtime Status
 
-| Component | Status | Verified Capability | Tests / Evidence |
+| Component | Status | Capability & Notes | Tests / Evidence |
 | :--- | :---: | :--- | :--- |
-| **Loopfile Parser & Schema** | **Production** | Strict JSON Schema validation, topological DAG sorting, YAML parsing | `test_parse.py`, `schema.json` |
-| **Reference Execution Engine** | **Production** | SQLite-backed task state, step budget caps, verification loop | `test_mock.py`, `test_runtime_resilience.py` |
-| **Deterministic Replay** | **Production** | Step-level time-travel replay from cached execution traces | 100.0% determinism over $N=100$ runs (`benchmarks/results.json`) |
-| **OpenTelemetry Exporter** | **Production** | GenAI Semantic Conventions (`gen_ai.*` experimental + stable OTel spans) | `test_otel_portability.py`, `otel.py` |
-| **Step Divergence Diffing** | **Production** | Exact first-step divergence identification across runtimes | `diff.py`, `test_otel_portability.py` |
-| **Trace Signing & Verification** | **Production** | RFC 8032 pure-Python Ed25519 signing and offline verification CLI | `crypto.py`, `test_signing.py` |
-| **Model Context Protocol (MCP)** | **Production** | In-process & subprocess MCP stdio clients with namespaced tools | `mcp_client.py`, `mcp_runtime.py`, `test_mcp_runtime.py` |
-| **Pre-Action Governance Seam** | **Production** | Decoupled pre-action policy evaluation hook (Birkin compatible) | `governance.py`, `test_birkin_integration.py` |
-| **LangGraph Adapter** | **Mock-Only** | Loopfile to StateGraph translation & mock trace simulation | `adapters/langgraph/`, `test_langgraph_adapter.py` |
-| **Hermes / OpenClaw / Local** | **Mock-Only** | Manifest compatibility and simulated schema translation | `adapters/`, `test_certify.py` |
-| **CrewAI / AutoGen / Mastra** | **Not Built** | Manifest stubs; CLI exits fail-closed with "not implemented" | `adapters/` |
+| **Loopfile Parser & Schema** | **Works (tested)** | JSON Schema validation (`LOOPFILE-1.0`), DAG topological sorting, YAML parsing | `test_parse.py`, `schema.json` |
+| **Reference Engine (Mock)** | **Works (tested)** | Budget caps (`dollars`, `minutes`, `tokens`), `STOP_WHEN`, `stagnation_limit = 2`, JSON `run.json` traces | `test_mock.py`, `test_loop_brakes.py`, `test_runtime_resilience.py` |
+| **Deterministic Replay & Diff** | **Works (tested)** | Step-level replay from `run.json` and first-step divergence diffing | `diff.py`, `test_otel_portability.py` |
+| **Trace Signing & Verification** | **Works (tested)** | Pure-Python Ed25519 signing (`--sign`) and offline verification (`verify-trace`) | `crypto.py`, `test_signing.py` |
+| **Task Bus (`task_manager` / SQLite)** | **Works (tested)** | Local SQLite task/message/lesson tables at `~/.infini/infini.db`; atomic `ack_task` claim (`WHERE status='pending'`) | `db.py`, `task_manager.py`, `test_task_manager_race.py` |
+| **OpenTelemetry-Style Export** | **Works (tested)** | Experimental `gen_ai.*` attribute JSON export (`--otel` / `export-otel`) | `otel.py`, `test_otel_portability.py` |
+| **MCP Stdio Client** | **Works (tested)** | In-process & subprocess MCP stdio client with namespaced tools | `mcp_client.py`, `mcp_runtime.py`, `test_mcp_runtime.py` |
+| **Pre-Action Governance Hook** | **Works (hook present)** | Hook present; integration test skipped when Birkin isn't installed | `governance.py`, `test_birkin_integration.py` |
+| **3-Agent Orchestrator (`--plan`)** | **Simulated** | Sequential in-process demo returning template step strings and simulated verdict (`outcome: "simulated"`) | `orchestrator.py` |
+| **LangGraph Adapter** | **Mock only** | Loopfile to StateGraph translation & mock trace simulation | `adapters/langgraph/`, `test_langgraph_adapter.py` |
+| **Hermes / OpenClaw / Local** | **Mock only** | Manifest compatibility and simulated trace generation | `adapters/`, `test_certify.py` |
+| **CrewAI / AutoGen / Mastra / Live Multi-Agent** | **Not built** | Manifest stubs or unimplemented live runtime execution; CLI fails closed | `adapters/` |
 
 ---
 
-## 2. Verified Test Suites
+## 2. Test & Check Baselines
 
-- **Unit & Integration Suite (`pytest cli/tests/`):** 64 tests passing.
-- **Conformance Suite (`infini conformance tests/conformance/ --mock`):** 9/9 passing (`browser-loop`, `cost-loop`, `mcp-loop`, `memory-loop`, `parallel-loop`, `research-loop`, `retry-loop`, `simple-loop`, `verification-loop`).
-- **Benchmark Suite (`make bench`):** 100.0% replay determinism across 100 runs; 1.846 ms mean latency overhead per step on Apple M4 hardware.
+- **Unit & Integration Suite (`pytest cli/tests -q`):** Run locally on Python 3.13 (updated count recorded in PR). The 1 skipped test is `test_birkin_integration.py` when Birkin is not installed.
+- **Conformance Suite (`infini conformance tests/conformance/ --engine infini --mock`):** 9/9 passing (`browser-loop`, `cost-loop`, `mcp-loop`, `memory-loop`, `parallel-loop`, `research-loop`, `retry-loop`, `simple-loop`, `verification-loop`).
+- **Mock-Engine Benchmark (`benchmarks/results.json`):** 100.0% replay determinism across 100 mock runs and 1.846 ms mean per-step overhead — mock-engine numbers recorded 2026-11-05 on Python 3.11.16 / Apple M4.
 
 ---
 
-## 3. Deliberately Deferred Enhancements
+## 3. Deferred Items
 
-1. **Live Distributed Multi-Agent Schedulers:** INFINI is designed local-first using SQLite. Multi-node distributed scheduling (e.g. Ray / Celery / Kubernetes workers) is deferred until multi-tenant isolation requirements are standardized.
-2. **Real Framework Execution for External Adapters:** LangGraph, CrewAI, and AutoGen live execution require external Python dependencies and API credentials. They remain mock-only to keep the core CLI 100% zero-config and verifiable offline.
-3. **3D WebGL Observatory Visualizer:** Real-time 3D trace rendering remains in `docs/ideas.md` to avoid adding heavy JavaScript/Three.js build toolchains into the lightweight Python package.
+1. **Live Concurrent Multi-Agent Execution:** `--plan` is a sequential simulated demo, and SQLite is a local coordination bus rather than a distributed scheduler.
+2. **Live External Framework Adapters:** LangGraph, Hermes, OpenClaw, CrewAI, AutoGen, and Mastra remain mock-only or stubs to keep the core CLI zero-config offline.
+3. **Observatory UI Packaging:** `observatory-ui/` is a separate Next.js app in the repo and does not start from a plain `pip install infini-cli`.

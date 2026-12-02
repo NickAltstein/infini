@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: NickAiNYC/infini/.github/actions/infini-guard@main
+      - uses: NickAltstein/infini/.github/actions/infini-guard@main
         with:
           project-dir: '.'
           min-score: '50'

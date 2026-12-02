@@ -82,7 +82,7 @@ cost more, which produced different artifacts.
 ## Reproducing
 
 ```bash
-git clone https://github.com/NickAiNYC/infini
+git clone https://github.com/NickAltstein/infini
 cd infini
 infini benchmark benchmarks/fixtures/coding-loop/ --engine infini --n 10
 infini benchmark benchmarks/fixtures/coding-loop/ --engine hermes --n 10

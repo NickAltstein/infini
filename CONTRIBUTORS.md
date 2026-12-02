@@ -4,7 +4,7 @@ This project exists because of the people who contribute to it.
 
 ## Maintainers
 
-- **NickAiNYC** — project lead, spec author, CLI maintainer
+- **NickAltstein** — project lead, spec author, CLI maintainer
 
 ## Adapter maintainers
 

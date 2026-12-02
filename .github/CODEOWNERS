@@ -2,24 +2,24 @@
 # https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
 
 # Spec changes require maintainer review
-/spec/                    @NickAiNYC
+/spec/                    @NickAltstein
 
 # CLI changes require maintainer review
-/cli/                     @NickAiNYC
+/cli/                     @NickAltstein
 
 # Certification reports require maintainer review
-/registry/certifications/ @NickAiNYC
+/registry/certifications/ @NickAltstein
 
 # Adapter manifests require maintainer review
-/adapters/                @NickAiNYC
+/adapters/                @NickAltstein
 
 # CI workflows require maintainer review
-/.github/workflows/       @NickAiNYC
-/ci/                      @NickAiNYC
+/.github/workflows/       @NickAltstein
+/ci/                      @NickAltstein
 
 # Brand assets require maintainer review
-/brand/                   @NickAiNYC
-/assets/                  @NickAiNYC
+/brand/                   @NickAltstein
+/assets/                  @NickAltstein
 
 # Default: anyone with write access
-*                         @NickAiNYC
+*                         @NickAltstein

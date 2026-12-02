@@ -27,4 +27,4 @@ capabilities:
 install:
   pip: infini-cli[langgraph]
 
-repo: https://github.com/NickAiNYC/infini/tree/main/adapters/langgraph
+repo: https://github.com/NickAltstein/infini/tree/main/adapters/langgraph

@@ -49,7 +49,7 @@ We publish whatever we find.
 ## Reproducing
 
 ```bash
-git clone https://github.com/NickAiNYC/infini
+git clone https://github.com/NickAltstein/infini
 cd infini
 infini benchmark benchmarks/fixtures/hybrid-loop/ --engine infini --n 10
 ```
