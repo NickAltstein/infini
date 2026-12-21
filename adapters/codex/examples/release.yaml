@@ -1,0 +1,30 @@
+LOOPFILE: "1.0"
+name: release-version-check
+version: 1.0.0
+OBJECTIVE: Decide whether a Python wheel and a Git tag name the same release.
+AGENTS:
+  - {name: reader, role: researcher, model_tier: default}
+  - {name: reviewer, role: verifier, model_tier: default}
+STEPS:
+  - id: metadata
+    name: Read the wheel
+    action: Extract the version from the wheel name infini_cli-1.2.0-py3-none-any.whl.
+    uses: reader
+    produces: [version]
+  - id: tag
+    name: Read the tag
+    action: Strip the leading v from the Git tag v1.2.1.
+    uses: reader
+    produces: [version]
+  - id: review
+    name: Compare versions
+    action: Return HOLD if the two versions differ, otherwise READY. Include both versions.
+    uses: reviewer
+    depends_on: [metadata, tag]
+    produces: [verdict]
+VERIFY:
+  syntactic: ["verdict:exists"]
+  semantic: ["judge:version_comparison>=90"]
+  confidence_threshold: 90
+BUDGET: {dollars: 1, minutes: 2}
+STOP_WHEN: [all_verify_passed]

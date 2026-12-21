@@ -1,5 +1,4 @@
 # Codex Adapter Manifest
-# Status: Help Wanted — not yet implemented
 
 adapter:
   name: codex
@@ -7,7 +6,7 @@ adapter:
   spec: LOOPFILE-1.0
   type: community
   description: >
-    Community adapter for OpenAI's Codex. Not yet implemented.
+    Prepare step prompts and structured output schemas for Codex exec.
 
 engine:
   type: codex
@@ -15,7 +14,7 @@ engine:
   min_version: "0.0.0"
 
 capabilities:
-  parse_loopfile: false
+  parse_loopfile: true
   run_loop: false
   verify: false
   inspect_trace: false
@@ -23,6 +22,6 @@ capabilities:
   diff: false
 
 install:
-  pip: infini-cli[codex]
+  pip: infini-cli
 
 repo: https://github.com/NickAltstein/infini/tree/main/adapters/codex

@@ -1,66 +1,61 @@
-# INFINI × Codex Adapter
+# Codex: prepare a step for `codex exec`
 
-> **Status: Help Wanted.** This adapter is not yet implemented.
-> This is a community adapter — see [Contributing](../../CONTRIBUTING.md)
-> and the [Adapter SDK](../../sdk/) to get started.
+The release example has two branches that both produce `version`. A flat
+artifact map can overwrite one version and make a mismatched release look
+ready. This adapter keeps each result under its producing step ID. It emits
+a prompt and a strict output schema for one step at a time. Nothing is sent
+to a model, no shell command is run and artifact names are never paths.
 
-## What this adapter does
+## Try the handoff offline
 
-Codex (https://github.com/openai/codex) is OpenAI's open-source coding agent. CLI-first, sandboxed execution.
+From the repository root, with Python 3.11+ and `python -m pip install -e ./cli`:
 
-This adapter would let any Loopfile run as a codex workflow, with
-full conformance to the INFINI spec: Parse, Run, Verify, Inspect, Replay.
+```sh
+loop=adapters/codex/examples/release.yaml
+work=$(mktemp -d)
+python -m adapters.codex "$loop" metadata
+python -m adapters.codex "$loop" review --schema > "$work/schema.json"
 
-## Why build this?
-
-- **It's the easiest external contribution.** The Adapter SDK gives you
-  the base class; you implement the six capabilities.
-- **It proves the portability claim.** A Loopfile that runs on both
-  Hermes and Codex is the demonstration that INFINI is real.
-- **It grows the ecosystem.** Every new adapter in the matrix makes the
-  standard more valuable to adopters.
-
-## How to start
-
-1. Read the [Adapter SDK README](../../sdk/README.md).
-2. Read the [Adapter Interface Reference](../../sdk/adapter-interface.md).
-3. Copy [`sdk/examples/minimal-adapter.md`](../../sdk/examples/minimal-adapter.md)
-   as a starting point — it's a working PARSE-only adapter in ~50 lines.
-4. Implement `RUN`, then `VERIFY`, then `INSPECT`, then `REPLAY`.
-5. Run `infini conformance tests/conformance/ --engine=codex` to verify.
-6. PR to this directory with your adapter + at least one example Loopfile.
-
-## Conformance target
-
-| Capability | Required |
-| --- | :---: |
-| Parse Loopfile | ✅ (minimum to be listed) |
-| Run Loop | ✅ |
-| Verify | ✅ |
-| Inspect Trace | 🚧 (next) |
-| Replay | 🚧 (later) |
-| Diff | 🚧 (later) |
-
-See [`spec/compatibility.md`](../../spec/compatibility.md) for the full
-matrix and the conformance test suite.
-
-## Files to create
-
-```
-adapters/codex/
-├── README.md          ← this file (replace with real docs when implemented)
-├── adapter.yaml       ← the adapter manifest (name, version, capabilities)
-├── __init__.py        ← the adapter module
-└── examples/
-    └── codex-loop.yaml   ← at least one runnable example Loopfile
+# Example final messages, not model runs. Both artifacts are named version.
+printf '%s\n' '{"step":"metadata","artifacts":{"version":"1.2.0"}}' > "$work/wheel.json"
+printf '%s\n' '{"step":"tag","artifacts":{"version":"1.2.1"}}' > "$work/tag.json"
+python -m adapters.codex "$loop" review --input "$work/tag.json" --input "$work/wheel.json" > "$work/prompt.txt"
 ```
 
-## Questions?
+Inspect `prompt.txt`: the review sees `metadata.version` and `tag.version`
+under `inputs`. A reviewer should hold this release. Omit either input and
+the command exits with status 2, naming the missing step. Extra, duplicate
+and malformed results also fail before a prompt is printed.
 
-Open a Discussion at https://github.com/NickAltstein/infini/discussions
-with the `adapters` label.
+## Optional: use the Codex CLI yourself
 
----
+Review the prompt and use a trusted, non-sensitive checkout. This separate
+command requires [Codex CLI](https://github.com/openai/codex), authentication
+and may incur charges. It sends context to your configured provider.
 
-**Help wanted.** If you build this, you become the maintainer of the
-Codex adapter. Your name goes in CONTRIBUTORS.md.
+```sh
+codex exec --ephemeral --sandbox read-only --output-schema "$work/schema.json" \
+  --output-last-message "$work/review.json" - < "$work/prompt.txt" &&
+python -m adapters.codex "$loop" review --check "$work/review.json"
+```
+
+Use the final JSON message, not the event stream. `--check` tests shape, not
+truth or provenance. Inputs must come from the intended run: a stale result
+with the same step ID and fields cannot be distinguished. Review untrusted
+input text before sending it to any agent.
+
+## Scope
+
+Only `parse_loopfile` is declared. `CodexAdapter().parse(yaml_text)` uses the
+INFINI parser and rejects ambiguous names, missing references and cycles.
+Command steps cannot be exported as prompts or used as input results.
+This is not an `infini run`
+engine: it does not execute tools, select models, enforce budgets, retry or
+perform Loopfile verification. The stock mock certifier runs the reference
+engine; test the adapter directly with:
+
+```sh
+python -m pytest cli/tests/test_codex_adapter.py -q
+```
+
+MIT. Uses the INFINI CLI parser and targets OpenAI Codex CLI structured output.
