@@ -49,6 +49,20 @@ def replay(
     trace_path = run_dir / "run.json" if (run_dir / "run.json").exists() else run_dir
     original = load_trace(trace_path)
 
+    if original.get("engine", {}).get("type") == "langgraph":
+        import sys
+
+        adapter_dir = str(Path(__file__).resolve().parents[3] / "adapters" / "langgraph")
+        sys.path.insert(0, adapter_dir)
+        try:
+            from langgraph_adapter import LangGraphAdapter
+        finally:
+            sys.path.remove(adapter_dir)
+        return LangGraphAdapter().replay(
+            trace_path, from_step, mutations, output_dir=output_dir,
+            freeze_model_calls=freeze_model_calls, verbose=verbose,
+        )
+
     if from_step is None:
         from_step = original["steps"][0]["id"] if original.get("steps") else "s1"
 

@@ -1,0 +1,16 @@
+LOOPFILE: "1.0"
+name: replay-example
+version: 1.0.0
+OBJECTIVE: "Draft and review a release note."
+AGENTS:
+  - { name: builder, role: builder, model_tier: sonnet }
+  - { name: verifier, role: verifier, model_tier: haiku }
+STEPS:
+  - { id: s1, name: draft, action: write_note, uses: builder, produces: [out.txt] }
+  - { id: s2, name: review, action: verify, uses: verifier, depends_on: [s1] }
+VERIFY:
+  syntactic: ["out.txt:exists"]
+  semantic: ["judge:quality>=80"]
+  confidence_threshold: 80
+BUDGET: { dollars: 5, minutes: 10 }
+STOP_WHEN: ["all_verify_passed"]

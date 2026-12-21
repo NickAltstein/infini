@@ -8,7 +8,7 @@
 - ✅ `run_loop` — executes in mock mode (deterministic, no API key)
 - ✅ `verify` — runs syntactic + semantic checks
 - ✅ `inspect_trace` — produces INFINI-format `run.json`
-- 🚧 `replay` — planned
+- ✅ `replay` — resume mock runs or freeze recorded steps
 - 🚧 `diff` — planned
 - 🚧 Live mode (requires `langgraph` installed) — planned
 
@@ -29,6 +29,31 @@ infini run loop.yaml --mock -o runs/reference/
 infini run loop.yaml --engine langgraph --mock -o runs/langgraph/
 infini diff runs/reference/run.json runs/langgraph/run.json
 ```
+
+## Replay a saved run
+
+From the repository root with the CLI installed in editable mode:
+
+```bash
+infini run adapters/langgraph/examples/replay.yaml --engine langgraph --mock -o runs/draft
+infini replay runs/draft --step s2 -o runs/review
+infini replay runs/review --freeze-model-calls -o runs/frozen
+```
+
+The adapter keeps the completed prefix and its budget, then re-executes
+the named step and subsequent nodes using the same mock engine. It runs
+verification again. The new trace records the original path and start step.
+Use a fresh destination outside the source directory. Omitting the destination
+creates a unique sibling directory.
+
+In Python, try `LangGraphAdapter().replay("runs/draft", "s2", {"action": "revise"})`.
+The named step accepts changes to `action`, `name`, `uses` and `produces`.
+The mock checkpoint includes the objective, steps and verification rules.
+Treat the trace as private if those contain sensitive information.
+
+For older traces and live runs use `--freeze-model-calls`. It copies recorded
+step results and checks without calling a model. It cannot apply mutations,
+recover unrecorded text or restore external files.
 
 ## How it works
 

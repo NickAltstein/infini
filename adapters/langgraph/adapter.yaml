@@ -21,7 +21,7 @@ capabilities:
   run_loop: true
   verify: true
   inspect_trace: true
-  replay: false
+  replay: true  # offline resume, frozen playback for live traces
   diff: false
 
 install:
