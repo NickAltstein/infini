@@ -6,6 +6,10 @@ engine so no API key is required.
 """
 from __future__ import annotations
 
+from collections.abc import Callable
+from contextlib import nullcontext
+from dataclasses import replace
+from functools import partial
 from pathlib import Path
 
 from .mock import mock_execute, mock_verify
@@ -21,6 +25,10 @@ from .trace import (
 from .verifier import SyntacticVerifier
 
 
+class EngineUnavailable(RuntimeError):
+    """The requested engine cannot run in this configuration."""
+
+
 class BudgetExceeded(Exception):
     pass
 
@@ -33,11 +41,14 @@ def run(
     verbose: bool = True,
     deterministic: bool = False,
     working_dir: str | Path | None = None,
+    *,
+    engine: str = "infini",
 ) -> Trace:
     """Execute a Loopfile. Returns the completed Trace.
 
     Args:
         loopfile: Parsed Loopfile to run.
+        engine: Select the reference executor or AutoGen Core message routing.
         output_dir: Where to save the trace (run.json).
         mock: If True, use mock LLM (no API key needed).
         max_iterations: Hard cap on iterations (overrides STOP_WHEN if lower).
@@ -48,7 +59,48 @@ def run(
                      syntactic checks are skipped — pure mock mode preserves
                      conformance.
     """
-    trace = new_trace(loopfile.name, _serialize(loopfile))
+    source = _serialize(loopfile)
+    execute = partial(_execute_step, loopfile, mock=mock)
+    if engine == "autogen":
+        if not mock:
+            raise EngineUnavailable("AutoGen supports --mock only.")
+        try:
+            from .autogen_adapter import AutoGenAdapter
+        except ModuleNotFoundError as exc:
+            if exc.name != "autogen_core":
+                raise
+            raise EngineUnavailable("Install infini-cli[autogen] to use --engine autogen.") from exc
+        try:
+            adapter = AutoGenAdapter(loopfile)
+        except ValueError as exc:
+            raise EngineUnavailable(str(exc)) from exc
+        loopfile = replace(loopfile, steps=adapter.ordered_steps)
+        session = adapter.session(execute)
+        engine_type = adapter.name
+    else:
+        session = nullcontext(execute)
+        engine_type = "infini-reference"
+
+    with session as execute_step:
+        trace = new_trace(loopfile.name, source, engine_type)
+        return _run_steps(
+            loopfile, trace, execute_step, output_dir, mock, max_iterations,
+            verbose, deterministic, working_dir,
+        )
+
+
+def _run_steps(
+    loopfile: Loopfile,
+    trace: Trace,
+    execute_step: Callable,
+    output_dir: str | Path,
+    mock: bool,
+    max_iterations: int,
+    verbose: bool,
+    deterministic: bool,
+    working_dir: str | Path | None,
+) -> Trace:
+    """Keep retries, verification, budget and persistence common to both runtimes."""
 
     # MCP: record the declared TOOLS servers in the trace. The mock
     # engine never launches servers (determinism); the live engine
@@ -105,7 +157,7 @@ def run(
     }
 
     if verbose:
-        _log(f"▶ engine: infini-reference {'(mock)' if mock else '(live)'}")
+        _log(f"▶ engine: {trace.engine['type']} {'(mock)' if mock else '(live)'}")
         _log("▶ reading state... none found, starting fresh")
         _log(f"▶ objective: {loopfile.objective}")
         _log(f"▶ budget: ${loopfile.budget.dollars} / {loopfile.budget.minutes}m (payment: {loopfile.budget.payment_method}, settlement: {loopfile.budget.settlement})")
@@ -125,14 +177,14 @@ def run(
 
         # Execute all steps
         for step in loopfile.steps:
-            result = _execute_step(loopfile, step, iteration, mock)
+            result = execute_step(step, iteration)
 
             if result.status == "failed" and step.retry:
                 # Retry
                 for attempt in range(1, step.retry.get("max", 3) + 1):
                     if verbose:
                         _log(f"  ⚠ {step.id} {step.name} failed, retry {attempt}/{step.retry.get('max', 3)}")
-                    result = _execute_step(loopfile, step, iteration, mock, retry_attempt=attempt)
+                    result = execute_step(step, iteration, retry_attempt=attempt)
                     if result.status == "ok":
                         break
 

@@ -38,6 +38,7 @@ from .certify import print_report as print_cert_report
 from .conformance import run_conformance
 from .db import init_db
 from .diff import diff as diff_cmd
+from .engine import EngineUnavailable
 from .engine import run as run_loop
 from .inspect import inspect as inspect_trace
 from .parse import ParseError, parse_file
@@ -117,7 +118,10 @@ def run(loopfile: str, mock: bool, plan: bool, engine: str, output: str, max_ite
         console.print("[dim]The CrewAI adapter is not built yet (status: not built). See adapters/crewai/adapter.yaml[/dim]")
         sys.exit(1)
 
-    if engine in ("autogen", "mastra", "openai-agents"):
+    if engine == "autogen" and (not mock or plan):
+        raise click.UsageError("AutoGen requires --mock and does not support --plan.")
+
+    if engine in ("mastra", "openai-agents"):
         console.print(f"[red]✗ Engine '{engine}' is not implemented.[/red]")
         console.print(f"[dim]The {engine} adapter is not built yet (status: not built). See adapters/[/dim]")
         sys.exit(1)
@@ -241,14 +245,18 @@ def run(loopfile: str, mock: bool, plan: bool, engine: str, output: str, max_ite
             sys.exit(1)
         return
 
-    trace = run_loop(
-        lf,
-        output_dir=output,
-        mock=mock,
-        max_iterations=max_iterations,
-        verbose=not quiet,
-        working_dir=work_dir,
-    )
+    try:
+        trace = run_loop(
+            lf,
+            engine=engine,
+            output_dir=output,
+            mock=mock,
+            max_iterations=max_iterations,
+            verbose=not quiet,
+            working_dir=work_dir,
+        )
+    except EngineUnavailable as exc:
+        raise click.ClickException(str(exc)) from exc
 
     # Store run output to memory (best-effort, doesn't affect trace)
     try:
@@ -418,11 +426,11 @@ def conformance(conformance_dir: str, engine: str, mock: bool):
 
 @cli.command()
 @click.argument("adapter_path", type=click.Path(exists=True))
-@click.option("--engine", default="infini", help="Engine to certify against.")
+@click.option("--engine", default=None, help="Engine to certify against (auto-detect AutoGen).")
 @click.option("--mock/--live", default=True, help="Use mock mode (default).")
 @click.option("--conformance-dir", default=None, help="Conformance test directory (default: tests/conformance/).")
 @click.option("-o", "--output", default=None, help="Output directory for certification report (default: registry/certifications/).")
-def certify(adapter_path: str, engine: str, mock: bool, conformance_dir: str | None, output: str | None):
+def certify(adapter_path: str, engine: str | None, mock: bool, conformance_dir: str | None, output: str | None):
     """Certify an adapter against the INFINI spec."""
     report = certify_adapter(
         adapter_path,

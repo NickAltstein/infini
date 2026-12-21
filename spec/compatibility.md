@@ -15,6 +15,7 @@ Legend: ✅ supported · 🚧 in progress · ❌ not supported · — not declar
 | Engine | Version | Type | Validate | Run | Verify | Inspect | Replay | Diff | Memory | Tools Mcp | Dag Parallel | Budget | Verification | Trace Export | Compat % | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | agent-pay | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| autogen | 0.1.0 | execution | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ | ✅ | 75.0% | certified |
 | codemap | 0.1.0 | execution | ✅ | ✅ | ✅ | ✅ | 🚧 | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | — | — |
 | codex | 0.1.0 | community | 🚧 | 🚧 | 🚧 | 🚧 | 🚧 | 🚧 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | — | — |
 | crewai | 0.1.0 | community | 🚧 | 🚧 | 🚧 | 🚧 | 🚧 | 🚧 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | — | — |
@@ -27,6 +28,7 @@ Legend: ✅ supported · 🚧 in progress · ❌ not supported · — not declar
 
 ## Certification reports
 
+- [`autogen`](../registry/certifications/autogen.json) — certified (75.0%)
 - [`hermes`](../registry/certifications/hermes.json) — certified (70.8%)
 - [`openclaw`](../registry/certifications/openclaw.json) — certified (66.7%)
 

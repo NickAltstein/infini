@@ -1,0 +1,26 @@
+LOOPFILE: "1.0"
+name: release-review
+version: 1.0.0
+OBJECTIVE: "Draft and review release notes from a changelog."
+AGENTS:
+  - {name: editor, role: builder, model_tier: sonnet}
+  - {name: reviewer, role: verifier, model_tier: haiku}
+STEPS:
+  - id: draft
+    name: draft_notes
+    action: summarize_changes
+    uses: editor
+    produces: [notes.md]
+    retry: {max: 2, backoff: exponential}
+  - id: review
+    name: check_release
+    action: check_notes
+    uses: reviewer
+    depends_on: [draft]
+    produces: [review.md]
+VERIFY:
+  syntactic: ["notes.md:exists", "review.md:exists"]
+  semantic: []
+  confidence_threshold: 0
+BUDGET: {dollars: 1, minutes: 8}
+STOP_WHEN: [all_verify_passed, "iterations>=2"]

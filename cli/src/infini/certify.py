@@ -103,7 +103,7 @@ def _determine_status(supported: list[str], passed: int, total: int) -> str:
 
 def certify(
     adapter_path: str | Path,
-    engine: str = "infini",
+    engine: str | None = None,
     mock: bool = True,
     conformance_dir: str | Path | None = None,
     output_dir: str | Path | None = None,
@@ -111,6 +111,9 @@ def certify(
     """Certify an adapter. Returns a CertificationReport."""
     adapter_path = Path(adapter_path)
     manifest = load_adapter_manifest(adapter_path)
+    if engine is None:
+        runtime = (manifest or {}).get("engine") or {}
+        engine = "autogen" if isinstance(runtime, dict) and runtime.get("type") == "autogen" else "infini"
 
     notes: list[str] = []
 
@@ -186,6 +189,7 @@ def certify(
                 run_dir = Path("runs/certify") / name / test_name
                 trace = run_loop(
                     lf,
+                    engine=engine,
                     output_dir=run_dir,
                     mock=mock,
                     max_iterations=5,
