@@ -1,0 +1,40 @@
+{
+  "meter_id": "FAC-WATER-07",
+  "modulus_L": 10000,
+  "max_flow_L_per_min": 150,
+  "reset_log_complete": true,
+  "readings": [
+    {
+      "t_s": 0,
+      "counter_L": 9970
+    },
+    {
+      "t_s": 12,
+      "counter_L": 0
+    },
+    {
+      "t_s": 37,
+      "counter_L": 62
+    },
+    {
+      "t_s": 57,
+      "counter_L": 8
+    },
+    {
+      "t_s": 4057,
+      "counter_L": 8
+    },
+    {
+      "t_s": 4077,
+      "counter_L": 88
+    }
+  ],
+  "resets": [
+    {
+      "reset_id": "WO-47",
+      "t_s": 53,
+      "before_L": null,
+      "after_L": 0
+    }
+  ]
+}

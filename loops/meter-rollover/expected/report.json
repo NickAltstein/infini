@@ -1,0 +1,80 @@
+{
+  "meter_id": "FAC-WATER-07",
+  "status": "inconsistent",
+  "total_L": null,
+  "resolved_subtotal_L": 100,
+  "resolved_legs": 3,
+  "unresolved_legs": 3,
+  "legs": [
+    {
+      "start_s": 0,
+      "end_s": 12,
+      "start_L": 9970,
+      "end_L": 0,
+      "limit_L": 30,
+      "kind": "single_wrap",
+      "volume_L": 30
+    },
+    {
+      "start_s": 12,
+      "end_s": 37,
+      "start_L": 0,
+      "end_L": 62,
+      "limit_L": 62,
+      "kind": "direct",
+      "volume_L": 62
+    },
+    {
+      "start_s": 37,
+      "end_s": 53,
+      "start_L": 62,
+      "end_L": null,
+      "limit_L": 40,
+      "kind": "missing_reset_read",
+      "volume_L": null,
+      "choices_L": {
+        "first": 0,
+        "last": 40,
+        "step": 1
+      },
+      "action": "Recover the pre-reset register reading from the service record.",
+      "reset_id_at_end": "WO-47"
+    },
+    {
+      "start_s": 53,
+      "end_s": 57,
+      "start_L": 0,
+      "end_L": 8,
+      "limit_L": 10,
+      "kind": "direct",
+      "volume_L": 8
+    },
+    {
+      "start_s": 57,
+      "end_s": 4057,
+      "start_L": 8,
+      "end_L": 8,
+      "limit_L": 10000,
+      "kind": "ambiguous_wraps",
+      "volume_L": null,
+      "choices_L": {
+        "first": 0,
+        "last": 10000,
+        "step": 10000
+      },
+      "action": "Retrieve intermediate readings to determine the wrap count."
+    },
+    {
+      "start_s": 4057,
+      "end_s": 4077,
+      "start_L": 8,
+      "end_L": 88,
+      "limit_L": 50,
+      "kind": "impossible_jump",
+      "volume_L": null,
+      "minimum_required_L": 80,
+      "excess_L": 30,
+      "action": "Check both timestamps, register values and the physical flow ceiling."
+    }
+  ]
+}
