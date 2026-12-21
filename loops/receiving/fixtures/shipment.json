@@ -1,0 +1,19 @@
+{
+  "plan": [
+    {"route": "R42", "store": "EAST", "sku": "CLIP", "qty": 10},
+    {"route": "R42", "store": "WEST", "sku": "CLIP", "qty": 10},
+    {"route": "R87", "store": "EAST", "sku": "TAPE", "qty": 6}
+  ],
+  "loaded": [
+    {"route": "R42", "store": "EAST", "sku": "CLIP", "qty": 10},
+    {"route": "R42", "store": "WEST", "sku": "CLIP", "qty": 10},
+    {"route": "R87", "store": "EAST", "sku": "TAPE", "qty": 6}
+  ],
+  "scans": [
+    {"scanner": "A", "event": "1", "route": "R42", "store": "EAST", "sku": "CLIP", "qty": 12},
+    {"scanner": "B", "event": "1", "route": "R42", "store": "WEST", "sku": "CLIP", "qty": 8},
+    {"scanner": "A", "event": "2", "route": "R87", "store": "EAST", "sku": "TAPE", "qty": 3},
+    {"scanner": "C", "event": "2", "route": "R87", "store": "EAST", "sku": "TAPE", "qty": 3},
+    {"scanner": "A", "event": "2", "route": "R87", "store": "EAST", "sku": "TAPE", "qty": 3}
+  ]
+}

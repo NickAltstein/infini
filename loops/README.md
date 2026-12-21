@@ -8,6 +8,7 @@ Browse, copy, fork, improve, and run.
 
 | Loop | Description | Agents | Steps |
 |------|-------------|--------|-------|
+| [Warehouse Receiving](receiving/essay.md) | Catch misrouted stock across stores even when route totals balance | 2 | 3 |
 | [GitHub Issue Triage](github-issue-triage/) | Classify, label, and route incoming issues | 3 | 4 |
 | [PR Review](pr-review/) | Review open PRs — CI check, code analysis, structured review | 3 | 5 |
 | [Claim Audit](claim-audit/) | Audit website claims — extract, classify, identify gaps | 4 | 5 |

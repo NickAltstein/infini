@@ -1,0 +1,13 @@
+{
+  "outcome": "verified",
+  "steps": [
+    ["s1", "receiving.deduplicate", "ok", ["scans.json"]],
+    ["s2", "receiving.compare", "ok", ["lines.json"]],
+    ["s3", "receiving.triage", "ok", ["review.json"]]
+  ],
+  "verifications": [
+    ["scans.json:valid_json", "pass"],
+    ["lines.json:valid_json", "pass"],
+    ["review.json:valid_json", "pass"]
+  ]
+}
