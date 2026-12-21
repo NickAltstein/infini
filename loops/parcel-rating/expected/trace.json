@@ -1,0 +1,13 @@
+{
+  "outcome": "verified",
+  "iterations": 1,
+  "steps": [
+    {"id": "index", "status": "ok", "artifacts": ["index.json"]},
+    {"id": "rate", "status": "ok", "artifacts": ["weights.json"]},
+    {"id": "reconcile", "status": "ok", "artifacts": ["review.json"]}
+  ],
+  "verifications": [
+    {"check": "python3 audit.py fixtures/invoice.json --check expected:exit_zero", "status": "pass"},
+    {"check": "python3 -m unittest discover -s . -p test_audit.py:exit_zero", "status": "pass"}
+  ]
+}
