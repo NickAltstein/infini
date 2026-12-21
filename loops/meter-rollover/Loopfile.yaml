@@ -1,0 +1,82 @@
+LOOPFILE: "1.0"
+name: meter-rollover
+version: "1.0.0"
+description: Reconcile a forward-only water register against service resets and physical flow limits without estimating missing consumption.
+OBJECTIVE: Determine which interval volumes are uniquely supported by the register history and withhold the facility total whenever evidence is inconsistent or incomplete.
+AGENTS:
+  - name: intake
+    role: researcher
+    model_tier: mock
+    prompt: Validate the supplied meter configuration, chronological readings and complete service log without sorting, interpolating or repairing source records.
+  - name: reconciler
+    role: builder
+    model_tier: mock
+    prompt: Partition the observation window at documented zero resets and calculate integer litre candidates using exact elapsed seconds, register modulus and the physical flow ceiling.
+  - name: reviewer
+    role: verifier
+    model_tier: mock
+    prompt: Check every candidate set against its source endpoints and physical ceiling, preserve unresolved evidence and prohibit a total unless every leg has one feasible volume.
+STEPS:
+  - id: validate_register_history
+    name: Validate meter identity, modulus, flow ceiling and ordered register samples
+    action: meter.validate_register_history
+    uses: intake
+    produces: [register-history.json]
+    retry: { max: 1, backoff: constant }
+  - id: validate_reset_evidence
+    name: Validate complete service coverage and documented zero resets
+    action: service.validate_reset_evidence
+    uses: intake
+    produces: [reset-evidence.json]
+    retry: { max: 1, backoff: constant }
+  - id: partition_measurement_legs
+    name: Join reading and service timelines at pre-reset and post-reset boundaries
+    action: meter.partition_at_zero_resets
+    uses: reconciler
+    depends_on: [validate_register_history, validate_reset_evidence]
+    produces: [measurement-legs.json]
+    retry: { max: 1, backoff: constant }
+  - id: calculate_flow_limits
+    name: Compute whole-litre ceilings from elapsed seconds and maximum litres per minute
+    action: hydraulics.calculate_integer_limits
+    uses: reconciler
+    depends_on: [partition_measurement_legs, validate_register_history]
+    produces: [flow-limits.json]
+    retry: { max: 1, backoff: constant }
+  - id: derive_register_candidates
+    name: Derive minimum increments and candidate spacing from register endpoints
+    action: meter.derive_modular_candidates
+    uses: reconciler
+    depends_on: [partition_measurement_legs, validate_register_history]
+    produces: [register-candidates.json]
+    retry: { max: 1, backoff: constant }
+  - id: classify_feasible_volumes
+    name: Intersect candidate sequences with physical ceilings for each measurement leg
+    action: meter.classify_feasible_volumes
+    uses: reconciler
+    depends_on: [calculate_flow_limits, derive_register_candidates]
+    produces: [classified-legs.json]
+    retry: { max: 1, backoff: constant }
+  - id: review_water_balance
+    name: Reconcile leg coverage, release only supported totals and identify evidence requests
+    action: water.review_counter_reconciliation
+    uses: reviewer
+    depends_on: [partition_measurement_legs, classify_feasible_volumes, validate_reset_evidence]
+    produces: [water-reconciliation.json]
+    retry: { max: 1, backoff: constant }
+VERIFY:
+  syntactic:
+    - "register-history.json:valid_json"
+    - "reset-evidence.json:valid_json"
+    - "measurement-legs.json:valid_json"
+    - "flow-limits.json:valid_json"
+    - "register-candidates.json:valid_json"
+    - "classified-legs.json:valid_json"
+    - "water-reconciliation.json:valid_json"
+    - "water-reconciliation.json:non_empty"
+  semantic:
+    - "judge:reset_boundary_and_candidate_completeness>=95"
+    - "judge:physical_limit_and_total_release_correctness>=95"
+  confidence_threshold: 95
+BUDGET: { dollars: 2, minutes: 60, tokens: 120000 }
+STOP_WHEN: [all_verify_passed, iterations>=2]

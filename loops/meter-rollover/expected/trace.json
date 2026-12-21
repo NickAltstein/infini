@@ -1,0 +1,104 @@
+{
+  "loopfile": "meter-rollover",
+  "iterations": 2,
+  "steps": [
+    {
+      "id": "validate_register_history",
+      "artifacts": [
+        "register-history.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "validate_reset_evidence",
+      "artifacts": [
+        "reset-evidence.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "partition_measurement_legs",
+      "artifacts": [
+        "measurement-legs.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "calculate_flow_limits",
+      "artifacts": [
+        "flow-limits.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "derive_register_candidates",
+      "artifacts": [
+        "register-candidates.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "classify_feasible_volumes",
+      "artifacts": [
+        "classified-legs.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "review_water_balance",
+      "artifacts": [
+        "water-reconciliation.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "validate_register_history",
+      "artifacts": [
+        "register-history.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "validate_reset_evidence",
+      "artifacts": [
+        "reset-evidence.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "partition_measurement_legs",
+      "artifacts": [
+        "measurement-legs.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "calculate_flow_limits",
+      "artifacts": [
+        "flow-limits.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "derive_register_candidates",
+      "artifacts": [
+        "register-candidates.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "classify_feasible_volumes",
+      "artifacts": [
+        "classified-legs.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "review_water_balance",
+      "artifacts": [
+        "water-reconciliation.json"
+      ],
+      "status": "ok"
+    }
+  ]
+}
