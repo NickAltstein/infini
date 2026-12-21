@@ -33,6 +33,7 @@ def run(
     verbose: bool = True,
     deterministic: bool = False,
     working_dir: str | Path | None = None,
+    engine: str = "infini",
 ) -> Trace:
     """Execute a Loopfile. Returns the completed Trace.
 
@@ -47,8 +48,12 @@ def run(
                      (real filesystem + subprocess checks). If None,
                      syntactic checks are skipped — pure mock mode preserves
                      conformance.
+        engine: Hermes uses the reference simulator offline and its gateway in live mode.
     """
     trace = new_trace(loopfile.name, _serialize(loopfile))
+    if engine == "hermes":
+        trace.engine["type"] = "hermes"
+        trace.extensions["hermes"] = {"mode": "reference-mock" if mock else "live"}
 
     # MCP: record the declared TOOLS servers in the trace. The mock
     # engine never launches servers (determinism); the live engine
@@ -105,10 +110,14 @@ def run(
     }
 
     if verbose:
-        _log(f"▶ engine: infini-reference {'(mock)' if mock else '(live)'}")
+        _log(f"▶ engine: {trace.engine['type']} {'(mock)' if mock else '(live)'}")
         _log("▶ reading state... none found, starting fresh")
         _log(f"▶ objective: {loopfile.objective}")
         _log(f"▶ budget: ${loopfile.budget.dollars} / {loopfile.budget.minutes}m (payment: {loopfile.budget.payment_method}, settlement: {loopfile.budget.settlement})")
+
+    if engine == "hermes" and not mock:
+        from .hermes import run_live
+        return run_live(loopfile, trace, Path(output_dir), working_dir)
 
     from .agent_pay import AgentPayAdapter
     pay_adapter = AgentPayAdapter(wallet_address=loopfile.budget.wallet_address, default_method=loopfile.budget.payment_method)
