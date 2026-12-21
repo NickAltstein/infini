@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [1.2.0] — Unreleased
 
+### Added
+- **LangGraph replay:** `infini replay` on LangGraph mock traces now resumes from the selected step through the LangGraph adapter, preserving the original Loopfile hash and engine type; `--freeze-model-calls` executes no nodes. Traces lacking resumable state report what is missing.
+
 ### Changed
 - **Version numbering:** `infini-cli` 1.1.0 was published to PyPI in August, and the repository was later relabeled 0.2.0. The next release is 1.2.0 so that it sorts above the published 1.1.0. It includes the changes listed under 0.2.0 below.
 - **Package metadata & branding:** project URLs point to `github.com/NickAltstein/infini`, author is Nick Altstein, and `mcp_client.CLIENT_INFO` reads the installed `infini-cli` package version instead of hard-coding `"1.1.0"`.
