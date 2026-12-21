@@ -1,0 +1,270 @@
+{
+  "as_of": "2026-06-01",
+  "totals": {
+    "on_hand": 35,
+    "requested": 24,
+    "allocated": 20,
+    "remaining": 15,
+    "short": 4,
+    "full": 4,
+    "partial": 1,
+    "unfilled": 2
+  },
+  "plan": [
+    {
+      "request": "R9",
+      "warehouse": "NORTH",
+      "sku": "GASKET",
+      "use_on": "2026-06-05",
+      "min_expiry": "2026-06-10",
+      "requested": 7,
+      "allocated": 7,
+      "short": 0,
+      "status": "full",
+      "draws": [
+        {
+          "lot": "Z9",
+          "units": 5
+        },
+        {
+          "lot": "A1",
+          "units": 2
+        }
+      ]
+    },
+    {
+      "request": "R2",
+      "warehouse": "NORTH",
+      "sku": "GASKET",
+      "use_on": "2026-06-05",
+      "min_expiry": "2026-06-10",
+      "requested": 6,
+      "allocated": 4,
+      "short": 2,
+      "status": "partial",
+      "draws": [
+        {
+          "lot": "A1",
+          "units": 2
+        },
+        {
+          "lot": "L2",
+          "units": 2
+        }
+      ]
+    },
+    {
+      "request": "R3",
+      "warehouse": "NORTH",
+      "sku": "GASKET",
+      "use_on": "2026-06-05",
+      "min_expiry": "2026-06-05",
+      "requested": 5,
+      "allocated": 5,
+      "short": 0,
+      "status": "full",
+      "draws": [
+        {
+          "lot": "D5",
+          "units": 4
+        },
+        {
+          "lot": "M7",
+          "units": 1
+        }
+      ]
+    },
+    {
+      "request": "R4",
+      "warehouse": "SOUTH",
+      "sku": "GASKET",
+      "use_on": "2026-06-06",
+      "min_expiry": "2026-06-12",
+      "requested": 3,
+      "allocated": 3,
+      "short": 0,
+      "status": "full",
+      "draws": [
+        {
+          "lot": "S4",
+          "units": 3
+        }
+      ]
+    },
+    {
+      "request": "R5",
+      "warehouse": "NORTH",
+      "sku": "GASKET",
+      "use_on": "2026-06-07",
+      "min_expiry": "2026-06-07",
+      "requested": 1,
+      "allocated": 1,
+      "short": 0,
+      "status": "full",
+      "draws": [
+        {
+          "lot": "M7",
+          "units": 1
+        }
+      ]
+    },
+    {
+      "request": "R8",
+      "warehouse": "NORTH",
+      "sku": "GASKET",
+      "use_on": "2026-06-08",
+      "min_expiry": "2026-06-08",
+      "requested": 1,
+      "allocated": 0,
+      "short": 1,
+      "status": "unfilled",
+      "draws": []
+    },
+    {
+      "request": "R6",
+      "warehouse": "NORTH",
+      "sku": "VALVE",
+      "use_on": "2026-06-08",
+      "min_expiry": "2026-06-13",
+      "requested": 1,
+      "allocated": 0,
+      "short": 1,
+      "status": "unfilled",
+      "draws": []
+    }
+  ],
+  "shortages": [
+    {
+      "request": "R2",
+      "warehouse": "NORTH",
+      "sku": "GASKET",
+      "use_on": "2026-06-05",
+      "min_expiry": "2026-06-10",
+      "short": 2,
+      "expired": [
+        {
+          "lot": "Q0",
+          "units": 2
+        }
+      ],
+      "below_minimum": [
+        {
+          "lot": "D5",
+          "units": 4
+        },
+        {
+          "lot": "M7",
+          "units": 3
+        }
+      ]
+    },
+    {
+      "request": "R8",
+      "warehouse": "NORTH",
+      "sku": "GASKET",
+      "use_on": "2026-06-08",
+      "min_expiry": "2026-06-08",
+      "short": 1,
+      "expired": [
+        {
+          "lot": "Q0",
+          "units": 2
+        },
+        {
+          "lot": "M7",
+          "units": 1
+        }
+      ],
+      "below_minimum": []
+    },
+    {
+      "request": "R6",
+      "warehouse": "NORTH",
+      "sku": "VALVE",
+      "use_on": "2026-06-08",
+      "min_expiry": "2026-06-13",
+      "short": 1,
+      "expired": [],
+      "below_minimum": [
+        {
+          "lot": "V1",
+          "units": 6
+        }
+      ]
+    }
+  ],
+  "balances": [
+    {
+      "lot": "Z9",
+      "warehouse": "NORTH",
+      "sku": "GASKET",
+      "expires": "2026-06-10",
+      "opening": 5,
+      "allocated": 5,
+      "remaining": 0
+    },
+    {
+      "lot": "D5",
+      "warehouse": "NORTH",
+      "sku": "GASKET",
+      "expires": "2026-06-05",
+      "opening": 4,
+      "allocated": 4,
+      "remaining": 0
+    },
+    {
+      "lot": "A1",
+      "warehouse": "NORTH",
+      "sku": "GASKET",
+      "expires": "2026-06-10",
+      "opening": 4,
+      "allocated": 4,
+      "remaining": 0
+    },
+    {
+      "lot": "M7",
+      "warehouse": "NORTH",
+      "sku": "GASKET",
+      "expires": "2026-06-07",
+      "opening": 3,
+      "allocated": 2,
+      "remaining": 1
+    },
+    {
+      "lot": "L2",
+      "warehouse": "NORTH",
+      "sku": "GASKET",
+      "expires": "2026-06-15",
+      "opening": 2,
+      "allocated": 2,
+      "remaining": 0
+    },
+    {
+      "lot": "Q0",
+      "warehouse": "NORTH",
+      "sku": "GASKET",
+      "expires": "2026-05-31",
+      "opening": 2,
+      "allocated": 0,
+      "remaining": 2
+    },
+    {
+      "lot": "S4",
+      "warehouse": "SOUTH",
+      "sku": "GASKET",
+      "expires": "2026-06-12",
+      "opening": 9,
+      "allocated": 3,
+      "remaining": 6
+    },
+    {
+      "lot": "V1",
+      "warehouse": "NORTH",
+      "sku": "VALVE",
+      "expires": "2026-06-12",
+      "opening": 6,
+      "allocated": 0,
+      "remaining": 6
+    }
+  ]
+}

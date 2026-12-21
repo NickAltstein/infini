@@ -1,0 +1,81 @@
+LOOPFILE: "1.0"
+name: stock-expiry
+version: "1.0.0"
+description: Rehearse lot consumption and identify shelf-life shortages without changing warehouse inventory.
+OBJECTIVE: Produce a deterministic per-request FEFO allocation plan, explain uncovered demand and reconcile every lot against an immutable stock snapshot.
+AGENTS:
+  - name: inventory_reader
+    role: researcher
+    model_tier: mock
+    prompt: >-
+      Read as_of and lots from the supplied snapshot. Validate calendar dates, unique lot identifiers, warehouse and SKU identifiers and positive whole-unit quantities. Retain expired lots and original row positions. Group by warehouse and SKU and order each group by expiry then original position.
+  - name: demand_planner
+    role: planner
+    model_tier: mock
+    prompt: >-
+      Read as_of and requests from the same snapshot. Validate unique request identifiers, positive whole-unit quantities, nonnegative integer min_days and use dates no earlier than as_of. Compute min_expiry by adding min_days to use_on. Order by use_on then original position.
+  - name: allocator
+    role: builder
+    model_tier: mock
+    prompt: >-
+      Join lot-index.json and use-queue.json on warehouse and SKU. Work on private balances in request order. Draw from the earliest remaining lot whose expiry is at least min_expiry. Preserve source order for ties, allow split and partial coverage, and record every draw and shortfall. Never issue transfers, reservations or inventory updates.
+  - name: reviewer
+    role: verifier
+    model_tier: mock
+    prompt: >-
+      Replay draw-plan.json against lot-index.json and use-queue.json. For shortage review, capture remaining excluded quantities at each decision, separating expiry before use from insufficient remaining life. For balance review, reconcile opening and allocated quantities for every lot. For final review, join shortages.json and lot-balances.json to the plan, verify eligibility, stable FEFO order, request conservation and lot conservation, and publish totals with the detailed evidence.
+STEPS:
+  - id: index_lots
+    name: Validate and index the supplied lot snapshot
+    action: inventory.validate_and_order_lots
+    uses: inventory_reader
+    produces: [lot-index.json]
+    retry: {max: 1, backoff: constant}
+  - id: queue_requests
+    name: Validate demand and compute inclusive expiry floors
+    action: demand.build_stable_use_queue
+    uses: demand_planner
+    produces: [use-queue.json]
+    retry: {max: 1, backoff: constant}
+  - id: rehearse_draws
+    name: Simulate eligible FEFO draws on private balances
+    action: allocation.rehearse_per_lot_fefo
+    uses: allocator
+    depends_on: [index_lots, queue_requests]
+    produces: [draw-plan.json]
+    retry: {max: 1, backoff: constant}
+  - id: explain_shortages
+    name: Reconstruct excluded stock at each uncovered request
+    action: review.classify_decision_time_exclusions
+    uses: reviewer
+    depends_on: [index_lots, queue_requests, rehearse_draws]
+    produces: [shortages.json]
+    retry: {max: 1, backoff: constant}
+  - id: reconcile_lots
+    name: Reconcile opening quantities and projected lot balances
+    action: review.reconcile_lot_consumption
+    uses: reviewer
+    depends_on: [index_lots, queue_requests, rehearse_draws]
+    produces: [lot-balances.json]
+    retry: {max: 1, backoff: constant}
+  - id: publish_rehearsal
+    name: Assemble the reviewed allocation and exception report
+    action: review.publish_stock_expiry_audit
+    uses: reviewer
+    depends_on: [index_lots, queue_requests, rehearse_draws, explain_shortages, reconcile_lots]
+    produces: [stock-expiry.json]
+    retry: {max: 1, backoff: constant}
+VERIFY:
+  syntactic:
+    - "lot-index.json:valid_json"
+    - "use-queue.json:valid_json"
+    - "draw-plan.json:valid_json"
+    - "draw-plan.json:non_empty"
+    - "shortages.json:valid_json"
+    - "lot-balances.json:valid_json"
+    - "stock-expiry.json:valid_json"
+    - "stock-expiry.json:non_empty"
+  semantic: []
+  confidence_threshold: 90
+BUDGET: {dollars: 1, minutes: 25, tokens: 60000}
+STOP_WHEN: [all_verify_passed, "iterations>=2"]
