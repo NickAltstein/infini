@@ -1,0 +1,89 @@
+{
+  "shipments": {
+    "EXTRA": {
+      "cartons": {
+        "A": {
+          "cm3": 1000,
+          "grams": 501
+        }
+      },
+      "charges": [
+        625
+      ]
+    },
+    "MATCH": {
+      "cartons": {
+        "A": {
+          "cm3": 2500,
+          "grams": 500
+        }
+      },
+      "charges": [
+        125
+      ]
+    },
+    "MIX": {
+      "cartons": {
+        "A": {
+          "cm3": 1000,
+          "grams": 1500
+        },
+        "B": {
+          "cm3": 7500,
+          "grams": 200
+        }
+      },
+      "charges": [
+        500
+      ]
+    },
+    "ROUND": {
+      "cartons": {
+        "A": {
+          "cm3": 1000,
+          "grams": 501
+        },
+        "B": {
+          "cm3": 1000,
+          "grams": 501
+        }
+      },
+      "charges": [
+        375
+      ]
+    },
+    "TWICE": {
+      "cartons": {
+        "A": {
+          "cm3": 1000,
+          "grams": 120
+        }
+      },
+      "charges": [
+        125,
+        125
+      ]
+    },
+    "UNKNOWN": {
+      "cartons": {},
+      "charges": [
+        200
+      ]
+    },
+    "WAIT": {
+      "cartons": {
+        "A": {
+          "cm3": 1000,
+          "grams": 750
+        }
+      },
+      "charges": []
+    }
+  },
+  "tariff": {
+    "cents_per_step": 125,
+    "cm3_per_kg": 5000,
+    "currency": "USD",
+    "step_g": 500
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "EXTRA": {
+    "cartons": {
+      "A": {
+        "basis": "scale",
+        "steps": 2
+      }
+    },
+    "contract_steps": 2,
+    "pool_first_steps": 2,
+    "round_once_steps": 2
+  },
+  "MATCH": {
+    "cartons": {
+      "A": {
+        "basis": "tie",
+        "steps": 1
+      }
+    },
+    "contract_steps": 1,
+    "pool_first_steps": 1,
+    "round_once_steps": 1
+  },
+  "MIX": {
+    "cartons": {
+      "A": {
+        "basis": "scale",
+        "steps": 3
+      },
+      "B": {
+        "basis": "volume",
+        "steps": 3
+      }
+    },
+    "contract_steps": 6,
+    "pool_first_steps": 4,
+    "round_once_steps": 6
+  },
+  "ROUND": {
+    "cartons": {
+      "A": {
+        "basis": "scale",
+        "steps": 2
+      },
+      "B": {
+        "basis": "scale",
+        "steps": 2
+      }
+    },
+    "contract_steps": 4,
+    "pool_first_steps": 3,
+    "round_once_steps": 3
+  },
+  "TWICE": {
+    "cartons": {
+      "A": {
+        "basis": "volume",
+        "steps": 1
+      }
+    },
+    "contract_steps": 1,
+    "pool_first_steps": 1,
+    "round_once_steps": 1
+  },
+  "WAIT": {
+    "cartons": {
+      "A": {
+        "basis": "scale",
+        "steps": 2
+      }
+    },
+    "contract_steps": 2,
+    "pool_first_steps": 2,
+    "round_once_steps": 2
+  }
+}
