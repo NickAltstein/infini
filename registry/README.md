@@ -185,4 +185,3 @@ Every loop published makes INFINI more valuable. Every adapter built makes more 
 - [Registry Protocol](protocol.md)
 - [Metadata Schema](metadata-schema.md)
 - [Certification Program](../docs/certification-program.md)
-- [Adapter Bounty](../docs/adapter-bounty.md)
