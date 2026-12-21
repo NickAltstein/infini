@@ -15,6 +15,7 @@ Legend: ✅ supported · 🚧 in progress · ❌ not supported · — not declar
 | Engine | Version | Type | Validate | Run | Verify | Inspect | Replay | Diff | Memory | Tools Mcp | Dag Parallel | Budget | Verification | Trace Export | Compat % | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | agent-pay | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| autogen | 0.1.0 | community | ✅ | 🚧 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | — | — |
 | codemap | 0.1.0 | execution | ✅ | ✅ | ✅ | ✅ | 🚧 | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | — | — |
 | codex | 0.1.0 | community | 🚧 | 🚧 | 🚧 | 🚧 | 🚧 | 🚧 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | — | — |
 | crewai | 0.1.0 | community | 🚧 | 🚧 | 🚧 | 🚧 | 🚧 | 🚧 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | — | — |

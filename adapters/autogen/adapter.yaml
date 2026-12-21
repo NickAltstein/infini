@@ -1,0 +1,30 @@
+# AutoGen Adapter Manifest
+# Status: mock execution only — live AutoGen execution is not implemented
+
+adapter:
+  name: autogen
+  version: 0.1.0
+  spec: LOOPFILE-1.0
+  type: community
+  description: >
+    Community adapter for Microsoft AutoGen. Parses Loopfiles and runs them
+    in deterministic mock mode, emitting a spec-conformant run.json trace.
+    Live execution against AutoGen is not implemented and fails closed.
+
+engine:
+  type: autogen
+  runtime: autogen
+  min_version: "0.0.0"
+
+capabilities:
+  parse_loopfile: true
+  run_loop: true
+  verify: false
+  inspect_trace: false
+  replay: false
+  diff: false
+
+install:
+  pip: infini-cli[autogen]
+
+repo: https://github.com/NickAltstein/infini/tree/main/adapters/autogen

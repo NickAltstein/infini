@@ -1,0 +1,31 @@
+LOOPFILE: "1.0"
+name: autogen-research-loop
+version: 1.0.0
+description: >
+  Example Loopfile for the AutoGen adapter: research, draft, review.
+
+OBJECTIVE: >
+  Produce a short, reviewed research summary.
+
+AGENTS:
+  - { name: researcher, role: researcher, model_tier: sonnet }
+  - { name: writer, role: builder, model_tier: sonnet }
+  - { name: reviewer, role: verifier, model_tier: haiku }
+
+STEPS:
+  - { id: s1, name: research, action: gather_sources, uses: researcher, produces: [notes.md] }
+  - { id: s2, name: draft, action: write_summary, uses: writer, produces: [summary.md], depends_on: [s1] }
+  - { id: s3, name: review, action: review_summary, uses: reviewer, depends_on: [s2] }
+
+VERIFY:
+  syntactic:
+    - "summary.md:exists"
+  semantic:
+    - "judge:accuracy>=80"
+  confidence_threshold: 80
+
+BUDGET: { dollars: 5, minutes: 10 }
+
+STOP_WHEN:
+  - all_verify_passed
+  - iterations>=2
