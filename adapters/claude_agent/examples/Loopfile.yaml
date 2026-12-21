@@ -1,0 +1,23 @@
+LOOPFILE: "1.0"
+name: station-notice
+version: 1.0.0
+OBJECTIVE: >
+  Platform 2 is closed on Sunday until noon. Trains use platform 4.
+  The lift at platform 4 is working.
+AGENTS:
+  - name: editor
+    role: builder
+    model_tier: haiku
+    prompt: Keep the display under 80 characters. Include lift access in the announcement.
+STEPS:
+  - id: inform
+    name: Prepare passenger notices
+    action: Draft a short display line and a spoken announcement.
+    uses: editor
+    produces: [display.txt, announcement.txt]
+VERIFY:
+  syntactic: ["display.txt:exists", "announcement.txt:exists"]
+  semantic: []
+  confidence_threshold: 80
+BUDGET: { dollars: 1, minutes: 1 }
+STOP_WHEN: [all_verify_passed, "iterations>=1"]

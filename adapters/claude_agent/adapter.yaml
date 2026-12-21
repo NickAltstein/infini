@@ -1,0 +1,21 @@
+adapter:
+  name: claude_agent
+  version: 0.1.0
+  spec: LOOPFILE-1.0
+  type: execution
+  description: Parse Loopfiles and map standalone text steps to Claude Agent SDK structured outputs.
+
+engine:
+  type: claude_agent
+  runtime: claude-agent-sdk
+  min_version: "0.2.200"
+
+capabilities:
+  parse_loopfile: true
+  run_loop: false
+  verify: false
+  inspect_trace: false
+  replay: false
+  diff: false
+
+repo: https://github.com/NickAltstein/infini/tree/main/adapters/claude_agent
