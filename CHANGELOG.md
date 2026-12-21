@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Removed
 - **Unapproved bounty advertising:** removed `bounties/README.md` and `docs/adapter-bounty.md`, and stripped bounty, cash-reward, and prize language from certification docs, the registry README, and the archived launch playbook. The repository owner did not approve a bounty program.
+- **CODEOWNERS:** removed `.github/CODEOWNERS` so new pull requests no longer auto-request review from `@NickAltstein`.
 
 ### Changed
 - **Version numbering:** `infini-cli` 1.1.0 was published to PyPI in August, and the repository was later relabeled 0.2.0. The next release is 1.2.0 so that it sorts above the published 1.1.0. It includes the changes listed under 0.2.0 below.
