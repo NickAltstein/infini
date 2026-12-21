@@ -328,16 +328,9 @@ python -m pytest cli/tests/ -q                 # verify tests pass
 - Gold: "Certified" badge + featured in docs
 - Platinum: Homepage feature + co-marketing
 
-### 2.3 The "Adapter Bounty" Program
+### 2.3 Community Adapter Contributions
 
-**Total pool: $10,000**
-
-| Tier | Requirement | Bounty |
-|------|-------------|--------|
-| Bronze | Parses Loopfiles | $500 |
-| Silver | 80% conformance + 1 example | $1,000 |
-| Gold | 100% conformance + 3 examples | $2,000 |
-| Platinum | Merged into target framework's repo | $5,000 |
+Invite contributors to build adapters with the SDK. Recognition is through certification badges, registry listing, and `CONTRIBUTORS.md`.
 
 **Target frameworks:**
 1. CrewAI (highest priority — 40k+ stars)
@@ -347,10 +340,9 @@ python -m pytest cli/tests/ -q                 # verify tests pass
 5. Google ADK
 
 **Promotion:**
-- Tweet the bounty program with prize amounts
 - Post in r/AI_Agents, r/LocalLLaMA
 - DM maintainers of target frameworks
-- Create a `bounty` label on GitHub issues
+- Point contributors at `CONTRIBUTING.md` and the Adapter SDK
 
 ### 2.4 The "Conformance Week" Hackathon
 
@@ -360,13 +352,13 @@ python -m pytest cli/tests/ -q                 # verify tests pass
 **Day 4:** "Replay Debugging" — find bugs with time-travel
 **Day 5:** "Cross-engine diff" — run on 2+ engines, diff traces
 **Day 6:** "MCP Integration" — connect MCP tools to Loopfiles
-**Day 7:** "Show & Tell" — demos + prizes
+**Day 7:** "Show & Tell" — demos
 
-**Prizes:**
-- Best adapter: $500
-- Best loop: $200
-- Best demo: $200
-- Most creative use of VERIFY: $100
+**Recognition:**
+- Best adapter featured in docs
+- Best loop featured as Loop of the Week
+- Best demo shared on the project README
+- Most creative use of VERIFY highlighted in the handbook
 
 ### 2.5 The Content Engine
 
@@ -402,7 +394,7 @@ python -m pytest cli/tests/ -q                 # verify tests pass
 - DM Harrison Chase: "LangGraph already supports Loopfiles via our adapter. Want to make it official?"
 
 **CrewAI (Month 2):**
-- Build the adapter using the bounty program
+- Build the adapter using the SDK
 - DM Joao Moura: "Your users want portable workflows. We have a 300-line adapter ready."
 
 **Hermes (Month 1):**
@@ -509,7 +501,7 @@ When 3 of these 5 have happened, INFINI has escaped. Until then, every day is pu
 | 3 | Create 10 good-first-issues | 1 hour | Contributor funnel |
 | 4-7 | Respond to all comments | Ongoing | Community building |
 | 7 | Publish first blog post | 2 hours | SEO + thought leadership |
-| 7 | Launch Adapter Bounty | 1 hour | Adapter pipeline |
+| 7 | Invite community adapters | 1 hour | Adapter pipeline |
 | 14 | Publish second blog post | 2 hours | Sustained attention |
 | 14 | Launch "Loop of the Week" | 30 min | Registry growth |
 | 21 | Publish third blog post | 2 hours | Depth |
