@@ -38,7 +38,7 @@ from .certify import print_report as print_cert_report
 from .conformance import run_conformance
 from .db import init_db
 from .diff import diff as diff_cmd
-from .engine import run as run_loop
+from .engine import AdapterError, runner_for
 from .inspect import inspect as inspect_trace
 from .parse import ParseError, parse_file
 from .registry_cli import register_registry_commands
@@ -47,6 +47,13 @@ from .telemetry import emit_run_telemetry
 from .ui import launch_ui
 
 console = Console()
+
+
+def _adapter_call(fn, *args, **kwargs):
+    try:
+        return fn(*args, **kwargs)
+    except AdapterError as exc:
+        raise click.ClickException(str(exc)) from exc
 
 
 @click.group(invoke_without_command=True)
@@ -117,7 +124,7 @@ def run(loopfile: str, mock: bool, plan: bool, engine: str, output: str, max_ite
         console.print("[dim]The CrewAI adapter is not built yet (status: not built). See adapters/crewai/adapter.yaml[/dim]")
         sys.exit(1)
 
-    if engine in ("autogen", "mastra", "openai-agents"):
+    if engine in ("autogen", "mastra"):
         console.print(f"[red]✗ Engine '{engine}' is not implemented.[/red]")
         console.print(f"[dim]The {engine} adapter is not built yet (status: not built). See adapters/[/dim]")
         sys.exit(1)
@@ -207,6 +214,7 @@ def run(loopfile: str, mock: bool, plan: bool, engine: str, output: str, max_ite
         console.print(f"[dim]  review: {result['review']}[/dim]")
         return
 
+    run_loop = _adapter_call(runner_for, engine, mock)
     if not mock:
         # Live execution via MCP — talks to real LLMs
         from .live_engine import run_live
@@ -263,7 +271,8 @@ def run(loopfile: str, mock: bool, plan: bool, engine: str, output: str, max_ite
     except Exception:
         pass
 
-    emit_run_telemetry(engine, trace.outcome, lf.name, mock)
+    if engine != "openai-agents":
+        emit_run_telemetry(engine, trace.outcome, lf.name, mock)
 
     if otel:
         from .otel import export_trace_to_otel_json
@@ -411,21 +420,21 @@ def engines():
 @click.option("--mock/--live", default=True, help="Use mock mode (default).")
 def conformance(conformance_dir: str, engine: str, mock: bool):
     """Run the conformance test suite against an engine."""
-    exit_code = run_conformance(conformance_dir, engine=engine, mock=mock)
+    exit_code = _adapter_call(run_conformance, conformance_dir, engine=engine, mock=mock)
     if exit_code != 0:
         sys.exit(exit_code)
 
 
 @cli.command()
 @click.argument("adapter_path", type=click.Path(exists=True))
-@click.option("--engine", default="infini", help="Engine to certify against.")
+@click.option("--engine", default=None, help="Engine to certify against (auto for openai-agents).")
 @click.option("--mock/--live", default=True, help="Use mock mode (default).")
 @click.option("--conformance-dir", default=None, help="Conformance test directory (default: tests/conformance/).")
 @click.option("-o", "--output", default=None, help="Output directory for certification report (default: registry/certifications/).")
 def certify(adapter_path: str, engine: str, mock: bool, conformance_dir: str | None, output: str | None):
     """Certify an adapter against the INFINI spec."""
-    report = certify_adapter(
-        adapter_path,
+    report = _adapter_call(
+        certify_adapter, adapter_path,
         engine=engine,
         mock=mock,
         conformance_dir=conformance_dir,

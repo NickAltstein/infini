@@ -22,7 +22,7 @@ from rich.console import Console
 from rich.table import Table
 
 from .adapters import load_adapter_manifest
-from .engine import run as run_loop
+from .engine import AdapterError, runner_for
 from .parse import ParseError, parse_file
 
 console = Console()
@@ -103,7 +103,7 @@ def _determine_status(supported: list[str], passed: int, total: int) -> str:
 
 def certify(
     adapter_path: str | Path,
-    engine: str = "infini",
+    engine: str | None = None,
     mock: bool = True,
     conformance_dir: str | Path | None = None,
     output_dir: str | Path | None = None,
@@ -111,6 +111,13 @@ def certify(
     """Certify an adapter. Returns a CertificationReport."""
     adapter_path = Path(adapter_path)
     manifest = load_adapter_manifest(adapter_path)
+    config = (manifest or {}).get("engine")
+    declared = config.get("type") if isinstance(config, dict) else None
+    if engine is None:
+        engine = "openai-agents" if declared == "openai-agents" else "infini"
+    if "openai-agents" in (declared, engine) and engine != declared:
+        raise AdapterError("openai-agents certification requires the matching adapter manifest")
+    run_loop = runner_for(engine, mock)
 
     notes: list[str] = []
 
