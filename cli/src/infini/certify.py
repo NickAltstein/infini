@@ -23,6 +23,7 @@ from rich.table import Table
 
 from .adapters import load_adapter_manifest
 from .engine import run as run_loop
+from .mastra import MastraAdapter
 from .parse import ParseError, parse_file
 
 console = Console()
@@ -133,6 +134,12 @@ def certify(
 
     adapter_info = manifest.get("adapter", {}) if isinstance(manifest, dict) else {}
     name = adapter_info.get("name", adapter_path.name)
+    # The SDK invokes certify with just the manifest directory.
+    if name == "mastra" and engine == "infini":
+        engine = "mastra"
+    if (name == "mastra") != (engine == "mastra"):
+        raise ValueError("Mastra certification requires the Mastra manifest and engine")
+    runner = MastraAdapter().run if engine == "mastra" else run_loop
     version = adapter_info.get("version", "unknown")
     spec_version = adapter_info.get("spec", "unknown")
     manifest_caps = manifest.get("capabilities", {}) if isinstance(manifest, dict) else {}
@@ -184,7 +191,7 @@ def certify(
             try:
                 lf = parse_file(loopfile_path)
                 run_dir = Path("runs/certify") / name / test_name
-                trace = run_loop(
+                trace = runner(
                     lf,
                     output_dir=run_dir,
                     mock=mock,

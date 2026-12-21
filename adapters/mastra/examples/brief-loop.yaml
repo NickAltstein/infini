@@ -1,0 +1,16 @@
+LOOPFILE: "1.0"
+name: editorial-review
+version: 1.0.0
+OBJECTIVE: Simulate a draft and editorial review with a confidence threshold.
+AGENTS:
+  - { name: writer, role: researcher, model_tier: sonnet }
+  - { name: editor, role: critic, model_tier: haiku }
+STEPS:
+  - { id: draft, name: Draft brief, action: compose, uses: writer, produces: [draft.md] }
+  - { id: edit, name: Review draft, action: review, uses: editor, depends_on: [draft], produces: [review.json] }
+VERIFY:
+  syntactic: ["draft.md:non_empty", "review.json:valid_json"]
+  semantic: ["judge:clarity>=85"]
+  confidence_threshold: 85
+BUDGET: { dollars: 1, minutes: 10 }
+STOP_WHEN: [all_verify_passed, "iterations>=2"]

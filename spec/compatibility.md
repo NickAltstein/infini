@@ -22,12 +22,13 @@ Legend: ✅ supported · 🚧 in progress · ❌ not supported · — not declar
 | hermes | 1.0.0 | governance | ✅ | ✅ | ✅ | ✅ | ✅ | 🚧 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | 70.8% | certified |
 | langgraph | 0.1.0 | execution | ✅ | ✅ | ✅ | ✅ | 🚧 | 🚧 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | — | — |
 | local | 0.3.0 | execution | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | — | — |
-| mastra | 0.1.0 | community | 🚧 | 🚧 | 🚧 | 🚧 | 🚧 | 🚧 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | — | — |
+| mastra | 0.1.0 | execution | ✅ | ✅ | ✅ | ✅ | 🚧 | 🚧 | 🚧 | 🚧 | ✅ | ✅ | ✅ | ✅ | 83.3% | certified |
 | openclaw | 1.0.0 | execution | ✅ | ✅ | ✅ | ✅ | 🚧 | 🚧 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | 66.7% | certified |
 
 ## Certification reports
 
 - [`hermes`](../registry/certifications/hermes.json) — certified (70.8%)
+- [`mastra`](../registry/certifications/mastra.json) — certified (83.3%)
 - [`openclaw`](../registry/certifications/openclaw.json) — certified (66.7%)
 
 ## Updating this matrix

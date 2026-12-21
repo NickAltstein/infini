@@ -1,0 +1,19 @@
+LOOPFILE: "1.0"
+name: package-preflight
+version: 1.0.0
+OBJECTIVE: Check the adapter package manifest and lockfile before installation.
+AGENTS:
+  - { name: reviewer, role: verifier, model_tier: haiku }
+STEPS:
+  - { id: manifest, name: Locate manifest, action: read, uses: reviewer, produces: [package.json] }
+  - { id: lock, name: Locate lockfile, action: read, uses: reviewer, produces: [package-lock.json] }
+VERIFY:
+  syntactic:
+    - "package.json:valid_json"
+    - "package.json:contains:@mastra/core"
+    - "package-lock.json:valid_json"
+    - "package-lock.json:contains:node_modules/@mastra/core"
+  semantic: []
+  confidence_threshold: 0
+BUDGET: { dollars: 1, minutes: 5 }
+STOP_WHEN: [all_verify_passed, "iterations>=1"]

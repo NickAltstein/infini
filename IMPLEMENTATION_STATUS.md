@@ -19,7 +19,8 @@ This document catalogs the current implementation status, test coverage, and unb
 | **3-Agent Orchestrator (`--plan`)** | **Simulated** | Sequential in-process demo returning template step strings and simulated verdict (`outcome: "simulated"`) | `orchestrator.py` |
 | **LangGraph Adapter** | **Mock only** | Loopfile to StateGraph translation & mock trace simulation | `adapters/langgraph/`, `test_langgraph_adapter.py` |
 | **Hermes / OpenClaw / Local** | **Mock only** | Manifest compatibility and simulated trace generation | `adapters/`, `test_certify.py` |
-| **CrewAI / AutoGen / Mastra / Live Multi-Agent** | **Not built** | Manifest stubs or unimplemented live runtime execution; CLI fails closed | `adapters/` |
+| **Mastra** | **Mock agents** | Node.js Mastra Workflows execute the DAG with local receipts and optional file checks | [adapter](adapters/mastra/) |
+| **CrewAI / AutoGen / Live Multi-Agent** | **Not built** | Manifest stubs or unimplemented live runtime execution; CLI fails closed | `adapters/` |
 
 ---
 

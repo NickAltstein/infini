@@ -12,6 +12,7 @@ from rich.console import Console
 from rich.table import Table
 
 from .engine import run as run_loop
+from .mastra import MastraAdapter
 from .parse import ParseError, parse_file
 
 console = Console()
@@ -42,6 +43,7 @@ def run_conformance(
     console.rule(f"[bold]INFINI Conformance Suite — {len(test_dirs)} tests[/bold]")
     console.print(f"[dim]  engine: {engine}  ·  mock: {mock}  ·  deterministic: True[/dim]\n")
 
+    runner = MastraAdapter().run if engine == "mastra" else run_loop
     results = []
     for test_dir in test_dirs:
         loopfile_path = test_dir / "Loopfile.yaml"
@@ -59,7 +61,7 @@ def run_conformance(
         # Run the loop in deterministic mock mode
         run_dir = Path("runs/conformance") / test_name
         try:
-            trace = run_loop(
+            trace = runner(
                 lf,
                 output_dir=run_dir,
                 mock=mock,

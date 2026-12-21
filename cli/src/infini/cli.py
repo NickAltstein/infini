@@ -40,6 +40,7 @@ from .db import init_db
 from .diff import diff as diff_cmd
 from .engine import run as run_loop
 from .inspect import inspect as inspect_trace
+from .mastra import MastraAdapter
 from .parse import ParseError, parse_file
 from .registry_cli import register_registry_commands
 from .replay import replay as replay_trace
@@ -117,7 +118,10 @@ def run(loopfile: str, mock: bool, plan: bool, engine: str, output: str, max_ite
         console.print("[dim]The CrewAI adapter is not built yet (status: not built). See adapters/crewai/adapter.yaml[/dim]")
         sys.exit(1)
 
-    if engine in ("autogen", "mastra", "openai-agents"):
+    if engine == "mastra" and (not mock or plan):
+        raise click.ClickException("Mastra supports --mock only, without --plan.")
+
+    if engine in ("autogen", "openai-agents"):
         console.print(f"[red]✗ Engine '{engine}' is not implemented.[/red]")
         console.print(f"[dim]The {engine} adapter is not built yet (status: not built). See adapters/[/dim]")
         sys.exit(1)
@@ -241,14 +245,18 @@ def run(loopfile: str, mock: bool, plan: bool, engine: str, output: str, max_ite
             sys.exit(1)
         return
 
-    trace = run_loop(
-        lf,
-        output_dir=output,
-        mock=mock,
-        max_iterations=max_iterations,
-        verbose=not quiet,
-        working_dir=work_dir,
-    )
+    runner = MastraAdapter().run if engine == "mastra" else run_loop
+    try:
+        trace = runner(
+            lf,
+            output_dir=output,
+            mock=mock,
+            max_iterations=max_iterations,
+            verbose=not quiet,
+            working_dir=work_dir,
+        )
+    except (ParseError, RuntimeError) as exc:
+        raise click.ClickException(str(exc)) from exc
 
     # Store run output to memory (best-effort, doesn't affect trace)
     try:
@@ -432,8 +440,13 @@ def certify(adapter_path: str, engine: str, mock: bool, conformance_dir: str | N
         output_dir=output,
     )
     print_cert_report(report)
-    console.print(f"\n[dim]JSON: registry/certifications/{report.adapter_name}.json[/dim]")
-    console.print(f"[dim]Markdown: registry/certifications/{report.adapter_name}.md[/dim]")
+    if report.engine == "mastra" and (
+        not report.conformance_results or any(item.status != "pass" for item in report.conformance_results)
+    ):
+        sys.exit(1)
+    directory = Path(output or "registry/certifications")
+    console.print(f"\n[dim]JSON: {directory / report.adapter_name}.json[/dim]")
+    console.print(f"[dim]Markdown: {directory / report.adapter_name}.md[/dim]")
 
 
 @cli.command()
