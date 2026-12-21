@@ -1,0 +1,15 @@
+{
+  "status": "review",
+  "exceptions": [
+    {
+      "route": "R42", "store": "EAST", "sku": "CLIP",
+      "planned": 10, "loaded": 10, "received": 12,
+      "loading_delta": 0, "receiving_delta": 2
+    },
+    {
+      "route": "R42", "store": "WEST", "sku": "CLIP",
+      "planned": 10, "loaded": 10, "received": 8,
+      "loading_delta": 0, "receiving_delta": -2
+    }
+  ]
+}
