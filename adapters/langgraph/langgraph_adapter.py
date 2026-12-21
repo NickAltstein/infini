@@ -148,7 +148,7 @@ class LangGraphAdapter:
     def replay(
         self, run_dir: str | Path, from_step: str | None = None,
         mutations: dict | None = None, *, output_dir: str | Path | None = None,
-        freeze_model_calls: bool = False, verbose: bool = False,
+        freeze_model_calls: bool = False, live: bool = False, verbose: bool = False,
     ) -> Trace:
         """Resume a saved run without silently making paid provider calls."""
         path = Path(run_dir)
@@ -166,11 +166,16 @@ class LangGraphAdapter:
         if index is None:
             raise ValueError(f"Unknown step: {from_step}")
 
-        if output_dir is None:
-            output_dir = Path(mkdtemp(prefix="replay-", dir=path.parent.parent))
-        dest = Path(output_dir) / "run.json"
-        if dest.exists() or dest.is_symlink() or path.parent.resolve() in dest.resolve().parents:
-            raise ValueError("Choose a fresh output directory outside the source run")
+        if live and freeze_model_calls:
+            raise ValueError("--live and --freeze-model-calls are mutually exclusive")
+
+        def destination():
+            if output_dir is None:
+                return Path(mkdtemp(prefix="replay-", dir=path.resolve().parent.parent))
+            dest = Path(output_dir) / "run.json"
+            if dest.exists() or dest.is_symlink() or path.parent.resolve() in dest.resolve().parents:
+                raise ValueError("Choose a fresh output directory outside the source run")
+            return dest.parent
 
         if freeze_model_calls:
             if mutations:
@@ -178,14 +183,19 @@ class LangGraphAdapter:
             original.update(steps=steps, replay_of=str(path), replay_from_step=from_step,
                             verifications=[CheckResult(**v) for v in original["verifications"]])
             trace = Trace(**original)
+            dest = destination() / "run.json"
             save_trace(trace, dest)
             if verbose:
                 print(f"Frozen replay: {dest}")
             return trace
 
-        snapshot = original.get("extensions", {}).get("langgraph_mock")
+        snapshot = original.get("extensions", {}).get("langgraph_replay")
         if not snapshot:
-            raise ValueError("No mock checkpoint. Use --freeze-model-calls for live or legacy traces.")
+            raise ValueError("No checkpoint. Use --freeze-model-calls for legacy traces.")
+        if snapshot["mock"] is False and not live:
+            raise ValueError("Live checkpoint: pass --live to allow provider calls or --freeze-model-calls")
+        if live and snapshot["mock"] is not False:
+            raise ValueError("--live requires a live checkpoint")
         raw = snapshot["loopfile"]
         if [s["id"] for s in raw["STEPS"][:index + 1]] != [s.id for s in steps[:index + 1]]:
             raise ValueError("Checkpoint does not match recorded step order")
@@ -196,7 +206,7 @@ class LangGraphAdapter:
         loopfile = parse(yaml.safe_dump(raw))
         if not any(a.name == loopfile.steps[index].uses for a in loopfile.agents):
             raise ValueError("Unknown agent for replay step")
-        return self._execute(loopfile, True, output_dir, snapshot["max_iterations"], verbose,
+        return self._execute(loopfile, not live, destination(), snapshot["max_iterations"], verbose,
                              prefix=steps[:index], replay_of=str(path), from_step=from_step,
                              original_hash=None if mutations else original["loopfile_hash"])
 
@@ -237,25 +247,26 @@ class LangGraphAdapter:
             },
         )
 
-        if mock:
-            # Only store inputs used by the mock adapter, never provider/tool configuration.
-            raw = to_dict(loopfile)
-            checkpoint = {k: raw[k] for k in ("LOOPFILE", "name", "version", "OBJECTIVE",
-                                               "STEPS", "VERIFY", "STOP_WHEN")}
-            for step in checkpoint["STEPS"]:
-                if step["retry"] is None:
-                    del step["retry"]
-            checkpoint["AGENTS"] = [
-                {"name": a.name, "role": a.role, "model_tier": a.model_tier}
-                for a in loopfile.agents
-            ]
-            checkpoint["BUDGET"] = {"dollars": loopfile.budget.dollars, "minutes": loopfile.budget.minutes}
-            trace.extensions["langgraph_mock"] = {"loopfile": checkpoint, "max_iterations": effective_max}
-            for previous in prefix:
-                trace.steps.append(previous)
-                for unit, precision in (("dollars", 4), ("minutes", 2)):
-                    key = f"spent_{unit}"
-                    trace.budget[key] = round(trace.budget[key] + previous.cost[unit], precision)
+        # Only store inputs used by the adapter, never provider/tool configuration.
+        raw = to_dict(loopfile)
+        checkpoint = {k: raw[k] for k in ("LOOPFILE", "name", "version", "OBJECTIVE",
+                                           "STEPS", "VERIFY", "STOP_WHEN")}
+        for step in checkpoint["STEPS"]:
+            if step["retry"] is None:
+                del step["retry"]
+        checkpoint["AGENTS"] = [
+            {"name": a.name, "role": a.role, "model_tier": a.model_tier}
+            for a in loopfile.agents
+        ]
+        checkpoint["BUDGET"] = {"dollars": loopfile.budget.dollars, "minutes": loopfile.budget.minutes}
+        trace.extensions["langgraph_replay"] = {
+            "loopfile": checkpoint, "max_iterations": effective_max, "mock": mock,
+        }
+        for previous in prefix:
+            trace.steps.append(previous)
+            for unit, precision in (("dollars", 4), ("minutes", 2)):
+                key = f"spent_{unit}"
+                trace.budget[key] = round(trace.budget[key] + previous.cost[unit], precision)
 
         if verbose:
             print(f"▶ engine: langgraph {'(mock)' if mock else '(live)'}")
@@ -327,7 +338,9 @@ class LangGraphAdapter:
 
                 # Execute each node with the LLM
                 messages = [{"role": "user", "content": f"Objective: {loopfile.objective}"}]
-                for node_id, node_def in graph_def["nodes"].items():
+                for position, (node_id, node_def) in enumerate(graph_def["nodes"].items()):
+                    if iteration == 1 and position < len(prefix):
+                        continue
                     model_tier = node_def.get("model_tier", "sonnet")
 
                     step_msg = f"Execute step '{node_def['name']}' (action: {node_def['action']}). Produce: {node_def.get('produces', [])}. Be concise."
@@ -437,7 +450,7 @@ class LangGraphAdapter:
 
             if all_passed:
                 outcome = "verified"
-                lesson = f"{loopfile.name} shipped at iteration {iteration} on LangGraph (mock)."
+                lesson = f"{loopfile.name} shipped at iteration {iteration} on LangGraph ({'mock' if mock else 'live'})."
                 lessons.append(lesson)
                 if verbose:
                     print("✓ shipped (langgraph). state saved. lessons appended.")

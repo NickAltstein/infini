@@ -8,7 +8,7 @@
 - ✅ `run_loop` — executes in mock mode (deterministic, no API key)
 - ✅ `verify` — runs syntactic + semantic checks
 - ✅ `inspect_trace` — produces INFINI-format `run.json`
-- ✅ `replay` — resume mock runs or freeze recorded steps
+- ✅ `replay` — resume mock runs, opt into live replay or freeze recorded steps
 - 🚧 `diff` — planned
 - 🚧 Live mode (requires `langgraph` installed) — planned
 
@@ -48,10 +48,15 @@ creates a unique sibling directory.
 
 In Python, try `LangGraphAdapter().replay("runs/draft", "s2", {"action": "revise"})`.
 The named step accepts changes to `action`, `name`, `uses` and `produces`.
-The mock checkpoint includes the objective, steps and verification rules.
+The checkpoint includes the objective, steps and verification rules.
 Treat the trace as private if those contain sensitive information.
 
-For older traces and live runs use `--freeze-model-calls`. It copies recorded
+For a trusted live checkpoint, `infini replay runs/live --step s2 --live`
+calls the configured provider for the suffix and verification. This can cost
+money. Review the saved inputs first. The Python equivalent is `live=True`.
+Live calls are disabled by default. Repeated IDs select the first occurrence.
+
+For older traces or offline playback of live runs use `--freeze-model-calls`. It copies recorded
 step results and checks without calling a model. It cannot apply mutations,
 recover unrecorded text or restore external files.
 
