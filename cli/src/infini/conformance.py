@@ -40,7 +40,7 @@ def run_conformance(
         return 0
 
     console.rule(f"[bold]INFINI Conformance Suite — {len(test_dirs)} tests[/bold]")
-    console.print(f"[dim]  engine: {engine}  ·  mock: {mock}  ·  deterministic: True[/dim]\n")
+    console.print(f"[dim]  engine: {engine}  ·  mock: {mock}  ·  deterministic: {mock}[/dim]\n")
 
     results = []
     for test_dir in test_dirs:
@@ -56,12 +56,13 @@ def run_conformance(
             console.print(f"  [red]✗[/red] {test_name} — parse error")
             continue
 
-        # Run the loop in deterministic mock mode
+        # Only the offline simulator is deterministic.
         run_dir = Path("runs/conformance") / test_name
         try:
             trace = run_loop(
                 lf,
                 output_dir=run_dir,
+                engine=engine,
                 mock=mock,
                 max_iterations=5,
                 verbose=False,

@@ -87,8 +87,8 @@ def validate(loopfile: str):
 @click.option("--mock/--live", default=True, help="Use mock LLM (default) or live execution.")
 @click.option("--plan", is_flag=True, help="Run simulated Planner/Worker/Inspector demo (does not execute steps).")
 @click.option("--engine", "-e", default="infini",
-              type=click.Choice(["infini", "reference", "langgraph", "crewai", "autogen", "mastra", "openai-agents", "codemap"]),
-              help="Execution engine: infini (default), reference, langgraph, crewai, autogen, mastra, openai-agents, codemap.")
+              type=click.Choice(["infini", "reference", "hermes", "langgraph", "crewai", "autogen", "mastra", "openai-agents", "codemap"]),
+              help="Execution engine: infini (default), reference, hermes, langgraph, crewai, autogen, mastra, openai-agents, codemap.")
 @click.option("-o", "--output", default="runs/latest", help="Output directory for the trace.")
 @click.option("--max-iterations", default=5, help="Hard cap on iterations.")
 @click.option("--work-dir", default=None, type=click.Path(file_okay=False),
@@ -97,7 +97,9 @@ def validate(loopfile: str):
 @click.option("--sign", is_flag=True, help="Cryptographically sign trace hash with local Ed25519 keypair.")
 @click.option("-q", "--quiet", is_flag=True, help="Suppress progress output.")
 def run(loopfile: str, mock: bool, plan: bool, engine: str, output: str, max_iterations: int, work_dir: str | None, otel: bool, sign: bool, quiet: bool):
-    """Run a Loopfile. Use --engine langgraph/crewai/autogen/mastra/openai-agents for adapters."""
+    """Run a Loopfile. Select Hermes Agent with --engine hermes --live."""
+    if engine == "hermes" and plan:
+        raise click.UsageError("--plan simulates the planner and cannot run Hermes.")
     try:
         lf = parse_file(loopfile)
     except ParseError as e:
@@ -207,7 +209,7 @@ def run(loopfile: str, mock: bool, plan: bool, engine: str, output: str, max_ite
         console.print(f"[dim]  review: {result['review']}[/dim]")
         return
 
-    if not mock:
+    if not mock and engine != "hermes":
         # Live execution via MCP — talks to real LLMs
         from .live_engine import run_live
         try:
@@ -248,6 +250,7 @@ def run(loopfile: str, mock: bool, plan: bool, engine: str, output: str, max_ite
         max_iterations=max_iterations,
         verbose=not quiet,
         working_dir=work_dir,
+        engine=engine,
     )
 
     # Store run output to memory (best-effort, doesn't affect trace)
@@ -263,7 +266,10 @@ def run(loopfile: str, mock: bool, plan: bool, engine: str, output: str, max_ite
     except Exception:
         pass
 
-    emit_run_telemetry(engine, trace.outcome, lf.name, mock)
+    if engine != "hermes":
+        emit_run_telemetry(engine, trace.outcome, lf.name, mock)
+    elif trace.outcome == "error":
+        console.print("Hermes run failed.", trace.extensions["hermes"]["error"], style="red", markup=False)
 
     if otel:
         from .otel import export_trace_to_otel_json

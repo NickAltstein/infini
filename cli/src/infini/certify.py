@@ -187,6 +187,7 @@ def certify(
                 trace = run_loop(
                     lf,
                     output_dir=run_dir,
+                    engine=engine,
                     mock=mock,
                     max_iterations=5,
                     verbose=False,
