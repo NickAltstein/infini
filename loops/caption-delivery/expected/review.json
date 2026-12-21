@@ -1,0 +1,19 @@
+{
+  "inventory": {
+    "cut": "harbor-r7", "tolerance_ms": 80,
+    "required": ["es", "fr", "it"], "missing": ["it"], "unexpected": []
+  },
+  "exceptions": {
+    "fr": [
+      {"reason": "missing_cue", "id": "C"},
+      {"reason": "drift", "id": "B", "start_delta_ms": 0, "end_delta_ms": 180},
+      {"reason": "overlap", "id": "B", "with": "A", "overlap_ms": 20}
+    ],
+    "it": [{"reason": "missing_track"}]
+  },
+  "decision": {
+    "cut": "harbor-r7",
+    "tracks": {"es": "clear", "fr": "hold", "it": "hold"},
+    "batch": "hold"
+  }
+}
