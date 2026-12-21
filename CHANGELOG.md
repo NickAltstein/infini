@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [1.2.0] — Unreleased
 
+### Added
+- `infini run --engine openclaw --live` executes text steps through a local OpenClaw Gateway, with dependency outputs, usage tracking and verification in the trace. The default stays offline.
+
 ### Changed
 - **Version numbering:** `infini-cli` 1.1.0 was published to PyPI in August, and the repository was later relabeled 0.2.0. The next release is 1.2.0 so that it sorts above the published 1.1.0. It includes the changes listed under 0.2.0 below.
 - **Package metadata & branding:** project URLs point to `github.com/NickAltstein/infini`, author is Nick Altstein, and `mcp_client.CLIENT_INFO` reads the installed `infini-cli` package version instead of hard-coding `"1.1.0"`.

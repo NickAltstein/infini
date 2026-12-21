@@ -42,6 +42,10 @@ def run_conformance(
     console.rule(f"[bold]INFINI Conformance Suite — {len(test_dirs)} tests[/bold]")
     console.print(f"[dim]  engine: {engine}  ·  mock: {mock}  ·  deterministic: True[/dim]\n")
 
+    runner = run_loop
+    if engine == "openclaw":
+        from .openclaw import run as runner
+
     results = []
     for test_dir in test_dirs:
         loopfile_path = test_dir / "Loopfile.yaml"
@@ -59,7 +63,7 @@ def run_conformance(
         # Run the loop in deterministic mock mode
         run_dir = Path("runs/conformance") / test_name
         try:
-            trace = run_loop(
+            trace = runner(
                 lf,
                 output_dir=run_dir,
                 mock=mock,

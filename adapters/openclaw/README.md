@@ -1,141 +1,40 @@
-# INFINI × OpenClaw Adapter
+# INFINI and OpenClaw
 
-> **OpenClaw is the agent/runtime layer.** This adapter lets any Loopfile execute through OpenClaw agents — with browser, GitHub, terminal, and filesystem tools.
+Run a text Loopfile against a local [OpenClaw Gateway](https://docs.openclaw.ai/gateway/openai-http-api). The runner ships in `infini-cli` and uses Python's standard HTTP client. A separate SDK installation is unnecessary.
 
-INFINI is not another agent framework. INFINI is the **portable loop standard** that sits above runtimes. OpenClaw handles execution; this adapter translates a Loopfile into OpenClaw tool calls.
+## Try the example offline
 
-Use this adapter when you need:
+From the repository root, install the CLI and run the two-step release note example.
 
-- **tool execution** — browser actions, GitHub edits, terminal commands, filesystem writes
-- **browser actions** — navigate, click, scrape, screenshot
-- **repo edits** — branch, commit, push, open PR
-- **terminal commands** — run tests, build, deploy
-- **agent orchestration** — coordinate multi-tool task completion
-
-For governance (policy, memory, escalation, audit), use the [Hermes adapter](../hermes/) instead. For combined governance + execution, see the [hybrid demo](../../examples/hybrid-hermes-openclaw/).
-
----
-
-## Architecture
-
-```text
-Loopfile
-  ↓
-INFINI Parser + Validator
-  ↓
-OpenClaw Adapter             ← you are here
-  ↓
-OpenClaw agents + tools
-  ↓
-Trace + Verification + Replay
+```sh
+python -m pip install -e ./cli
+infini validate adapters/openclaw/examples/gateway-loop.yaml
+infini run adapters/openclaw/examples/gateway-loop.yaml --engine openclaw --mock -o runs/openclaw-mock
+infini conformance tests/conformance/ --engine openclaw --mock
 ```
 
-The OpenClaw adapter is responsible for translating Loopfile primitives (`AGENTS`, `STEPS`, `VERIFY`) into OpenClaw agent invocations and tool calls. It does not itself enforce governance policy; that's the Hermes adapter's job.
+Mock mode is the default. It uses the reference simulation and marks `extensions.openclaw.mode` as `mock`. The [compatibility matrix](../../spec/compatibility.md) reflects offline certification. A mock result provides no evidence of live Gateway availability.
 
----
+## Run against a local Gateway
 
-## Install
+1. Configure a dedicated Gateway on loopback. Enable `gateway.http.endpoints.chatCompletions.enabled`, select a model and disable agent tools and outbound delivery. OpenClaw runs the configured agent with its own permissions. Client-side `tool_choice: "none"` alone cannot constrain the agent's built-in capabilities. For a dedicated text-only Gateway on OpenClaw 2026.12.16, use `"tools": {"deny": ["*"], "toolSearch": false}`. Disabling [tool search](https://docs.openclaw.ai/tools/tool-search) removes its three discovery controls. The deny rule restricts access.
+2. Set `INFINI_OPENCLAW_PORT` to that Gateway's port. If the Gateway uses token authentication, supply its token in `OPENCLAW_GATEWAY_TOKEN` through the environment. Keep it out of the Loopfile.
+3. Opt in with `--live`. Model calls can incur costs. Use a trusted local model for a no-charge smoke test.
 
-```bash
-pip install infini-cli[openclaw]
+```sh
+INFINI_OPENCLAW_PORT=18789 infini run adapters/openclaw/examples/gateway-loop.yaml \
+  --engine openclaw --live -o runs/openclaw-live
+infini inspect runs/openclaw-live
 ```
 
-The adapter is bundled with the INFINI CLI but registered only when the `openclaw` extra is installed.
+Each step sends a non-streaming `POST /v1/chat/completions` to `127.0.0.1` using the Gateway's `openclaw/default` agent. A fresh session receives the objective, step, agent role, requested outputs and text from declared dependencies. The example's editor receives the writer's draft. The Gateway controls provider and model selection.
 
----
+Inspect `steps[].extensions.openclaw.content` in `run.json` for the actual replies. These may contain sensitive output. The adapter treats `produces` names as instructions and never creates files from model-generated paths. It sends no client tools, follows no redirects and makes no fallback provider calls. An HTTP error, incomplete answer, missing token usage or timeout stops execution and writes a failed trace.
 
-## Configure
+## Scope and verification
 
-A Loopfile declares its engine via the `ENGINE` block:
-
-```yaml
-ENGINE:
-  type: openclaw
-  adapter: adapters/openclaw
-  tools:
-    - browser
-    - github
-    - terminal
-    - file_system
-```
-
-| Field      | Values                                          | Meaning |
-| ---------- | ----------------------------------------------- | ------- |
-| `type`     | `openclaw`                                      | Selects this adapter. |
-| `adapter`  | `adapters/openclaw`                             | Adapter module path. |
-| `tools`    | list of `browser` \| `github` \| `terminal` \| `file_system` \| `db` \| `deploy` | Tools the OpenClaw agents are allowed to call. The adapter refuses to call a tool not in this list. |
-
-See [`adapter.yaml`](adapter.yaml) for the adapter's own manifest.
-
----
-
-## Use OpenClaw for
-
-- **tool execution** — call any tool the agent has access to
-- **browser actions** — navigate pages, click, scrape, screenshot
-- **repo edits** — branch, commit, push, open pull requests
-- **terminal commands** — run tests, build, deploy
-- **agent orchestration** — coordinate multiple agents and tools
-- **task completion** — get the loop's work actually done
-
----
-
-## Examples
-
-Three Loopfiles ship with this adapter:
-
-| Loopfile | What it demonstrates |
-| -------- | -------------------- |
-| [`coding-loop.yaml`](examples/coding-loop.yaml) | Implement a feature: edit files, run tests, verify output. |
-| [`browser-agent-loop.yaml`](examples/browser-agent-loop.yaml) | Multi-step browser task: navigate, scrape, screenshot, verify. |
-| [`research-loop.yaml`](examples/research-loop.yaml) | Multi-source research with browser + terminal, citations required. |
-
-Run any of them:
-
-```bash
-infini run adapters/openclaw/examples/coding-loop.yaml
-```
-
----
-
-## Conformance
-
-This adapter implements:
-
-| Capability       | Status |
-| ---------------- | :----: |
-| Parse Loopfile   |   ✅   |
-| Run Loop         |   ✅   |
-| Verify           |   ✅   |
-| Inspect Trace    |   ✅   |
-| Replay           |   🚧   |
-| Diff             |   🚧   |
-
-The full conformance row lives in [`spec/compatibility.md`](../../spec/compatibility.md).
-
----
-
-## Tool execution extensions
-
-The OpenClaw adapter emits tool-call fields in the trace:
-
-```json
-{
-  "tools": {
-    "calls": [
-      { "step": "s2", "tool": "file_system.write", "target": "src/auth.py",  "ok": true },
-      { "step": "s3", "tool": "terminal.run",      "target": "pytest -q",   "ok": true, "exit": 0 },
-      { "step": "s4", "tool": "github.pr",         "target": "feature/auth","ok": true, "pr": 4129 }
-    ],
-    "denied": []
-  }
-}
-```
-
-These are visible in the Loop Observatory under the **Tools** tab.
-
----
-
-## License
-
-MIT. See [repository LICENSE](../../LICENSE).
+- Live runs support text steps. Tool declarations, wallet or HTTP 402 settlement and malformed semantic criteria fail before dispatch. The older browser, coding and research Loopfiles illustrate planned tool integrations. Use `gateway-loop.yaml` for the current live path.
+- `steps:all_executed` checks that all steps returned completed responses. It makes no quality judgment. Other filesystem checks need an explicit `--work-dir` and use INFINI's verifier. Use a trusted work directory. Live text runs reject shell checks (`:exit_zero`) before contacting the Gateway.
+- Each semantic check receives its own stateless Gateway turn with the objective and step outputs. It must return one JSON number from 0 to 100. Each comparator must pass and the mean must reach `confidence_threshold`. These turns consume the same token, time and dollar budgets as the steps. A malformed judgment fails the run.
+- The adapter records reported input and output tokens and elapsed time. Dollar estimates use the CLI live engine's rates of $3 per million input tokens and $15 per million output tokens. Check actual charges with the configured provider. A completed call can cross a budget threshold before the runner can stop subsequent steps.
+- A run uses the lower of `--max-iterations` and the Loopfile's iteration limit. Failed Gateway calls stop immediately. The runner never resubmits a failed call automatically. It honors `budget_remaining<N%`, `tokens>=N`, `minutes>=N`, `dollars>=N` (or `cost>=N`), `confidence>=N` and `stagnation>=N`. A confidence stop with failing checks stays unverified. Unknown predicates are rejected before any calls.

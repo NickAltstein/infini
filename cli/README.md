@@ -11,15 +11,12 @@ The reference implementation of the `infini` command-line tool.
 ```bash
 pip install infini-cli
 
-# With adapter extras
-pip install infini-cli[hermes,openclaw]
-
 # From source
 git clone https://github.com/NickAltstein/infini
 cd infini/cli && pip install -e .
 ```
 
-Requires Python 3.10+.
+Requires Python 3.11+. The [OpenClaw adapter](https://github.com/NickAltstein/infini/tree/main/adapters/openclaw) ships with the CLI. Use `--engine openclaw --live` for a configured local Gateway.
 
 ---
 

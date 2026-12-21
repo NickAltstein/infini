@@ -1,0 +1,20 @@
+# Run offline with --engine openclaw --mock. See ../README.md for live setup.
+LOOPFILE: "1.0"
+name: gateway-loop
+version: 1.0.0
+ENGINE:
+  type: openclaw
+  adapter: adapters/openclaw
+OBJECTIVE: "Summarize this release in plain language. The CSV importer now accepts quoted commas."
+AGENTS:
+  - { name: writer, role: builder, model_tier: haiku }
+  - { name: editor, role: critic, model_tier: haiku }
+STEPS:
+  - { id: draft, name: draft, action: "Write one complete sentence describing the change for users.", uses: writer }
+  - { id: edit, name: edit, action: "Turn the draft into a headline of at most five words. Return only the headline.", uses: editor, depends_on: [draft] }
+VERIFY:
+  syntactic: ["steps:all_executed"]
+  semantic: []
+  confidence_threshold: 0
+BUDGET: { dollars: 1, minutes: 10, tokens: 12000 }
+STOP_WHEN: ["all_verify_passed", "iterations>=1"]
