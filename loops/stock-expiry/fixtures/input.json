@@ -1,0 +1,119 @@
+{
+  "as_of": "2026-06-01",
+  "lots": [
+    {
+      "lot": "Z9",
+      "warehouse": "NORTH",
+      "sku": "GASKET",
+      "expires": "2026-06-10",
+      "units": 5
+    },
+    {
+      "lot": "D5",
+      "warehouse": "NORTH",
+      "sku": "GASKET",
+      "expires": "2026-06-05",
+      "units": 4
+    },
+    {
+      "lot": "A1",
+      "warehouse": "NORTH",
+      "sku": "GASKET",
+      "expires": "2026-06-10",
+      "units": 4
+    },
+    {
+      "lot": "M7",
+      "warehouse": "NORTH",
+      "sku": "GASKET",
+      "expires": "2026-06-07",
+      "units": 3
+    },
+    {
+      "lot": "L2",
+      "warehouse": "NORTH",
+      "sku": "GASKET",
+      "expires": "2026-06-15",
+      "units": 2
+    },
+    {
+      "lot": "Q0",
+      "warehouse": "NORTH",
+      "sku": "GASKET",
+      "expires": "2026-05-31",
+      "units": 2
+    },
+    {
+      "lot": "S4",
+      "warehouse": "SOUTH",
+      "sku": "GASKET",
+      "expires": "2026-06-12",
+      "units": 9
+    },
+    {
+      "lot": "V1",
+      "warehouse": "NORTH",
+      "sku": "VALVE",
+      "expires": "2026-06-12",
+      "units": 6
+    }
+  ],
+  "requests": [
+    {
+      "request": "R8",
+      "warehouse": "NORTH",
+      "sku": "GASKET",
+      "use_on": "2026-06-08",
+      "min_days": 0,
+      "units": 1
+    },
+    {
+      "request": "R9",
+      "warehouse": "NORTH",
+      "sku": "GASKET",
+      "use_on": "2026-06-05",
+      "min_days": 5,
+      "units": 7
+    },
+    {
+      "request": "R2",
+      "warehouse": "NORTH",
+      "sku": "GASKET",
+      "use_on": "2026-06-05",
+      "min_days": 5,
+      "units": 6
+    },
+    {
+      "request": "R3",
+      "warehouse": "NORTH",
+      "sku": "GASKET",
+      "use_on": "2026-06-05",
+      "min_days": 0,
+      "units": 5
+    },
+    {
+      "request": "R4",
+      "warehouse": "SOUTH",
+      "sku": "GASKET",
+      "use_on": "2026-06-06",
+      "min_days": 6,
+      "units": 3
+    },
+    {
+      "request": "R5",
+      "warehouse": "NORTH",
+      "sku": "GASKET",
+      "use_on": "2026-06-07",
+      "min_days": 0,
+      "units": 1
+    },
+    {
+      "request": "R6",
+      "warehouse": "NORTH",
+      "sku": "VALVE",
+      "use_on": "2026-06-08",
+      "min_days": 5,
+      "units": 1
+    }
+  ]
+}

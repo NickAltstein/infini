@@ -1,0 +1,48 @@
+{
+  "loopfile": "stock-expiry",
+  "iterations": 1,
+  "steps": [
+    {
+      "id": "index_lots",
+      "artifacts": [
+        "lot-index.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "queue_requests",
+      "artifacts": [
+        "use-queue.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "rehearse_draws",
+      "artifacts": [
+        "draw-plan.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "explain_shortages",
+      "artifacts": [
+        "shortages.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "reconcile_lots",
+      "artifacts": [
+        "lot-balances.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "publish_rehearsal",
+      "artifacts": [
+        "stock-expiry.json"
+      ],
+      "status": "ok"
+    }
+  ]
+}
