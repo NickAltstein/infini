@@ -1,0 +1,17 @@
+LOOPFILE: "1.0"
+name: local-triage
+version: 1.0.0
+OBJECTIVE: Classify a request to correct a spelling mistake in the installation guide.
+AGENTS:
+  - { name: editor, role: builder, model_tier: haiku }
+STEPS:
+  - id: classify
+    name: Choose the review queue
+    uses: editor
+    action: "Return one letter only. A means documentation, B means infrastructure."
+VERIFY:
+  syntactic: ["steps:all_executed"]
+  semantic: []
+  confidence_threshold: 80
+BUDGET: { dollars: 1, minutes: 2, tokens: 4096 }
+STOP_WHEN: [all_verify_passed, "iterations>=1"]
