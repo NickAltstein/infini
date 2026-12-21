@@ -1,0 +1,19 @@
+LOOPFILE: "1.0"
+name: lot-reconciliation
+version: 1.0.0
+OBJECTIVE: Compare a recall scope, stock snapshot and hold ledger for the same cutoff. Emit exceptions for human review only.
+AGENTS:
+  - { name: reader, role: researcher, model_tier: haiku, tools: [file_system] }
+  - { name: reviewer, role: verifier, model_tier: haiku, tools: [file_system] }
+STEPS:
+  - { id: s1, name: validate-snapshot, action: lots.validate, uses: reader, produces: [snapshot.json] }
+  - { id: s2, name: reconcile-by-site, action: lots.compare, uses: reader, depends_on: [s1], produces: [report.json] }
+  - { id: s3, name: check-coverage, action: lots.verify, uses: reviewer, depends_on: [s2], produces: [coverage.json] }
+VERIFY:
+  syntactic: ["snapshot.json:valid_json", "report.json:valid_json", "coverage.json:valid_json"]
+  semantic: []
+  confidence_threshold: 100
+BUDGET: { dollars: 2, minutes: 10 }
+STOP_WHEN: [all_verify_passed, "iterations>=1"]
+
+
