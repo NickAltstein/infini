@@ -8,7 +8,7 @@
 - ✅ `run_loop` — executes in mock mode (deterministic, no API key)
 - ✅ `verify` — runs syntactic + semantic checks
 - ✅ `inspect_trace` — produces INFINI-format `run.json`
-- 🚧 `replay` — planned
+- ✅ `replay` — offline mock traces, from a selected step (see Replay below)
 - 🚧 `diff` — planned
 - 🚧 Live mode (requires `langgraph` installed) — planned
 
@@ -60,6 +60,23 @@ The adapter translates Loopfile primitives to LangGraph primitives:
 | `BUDGET` | Recursion limit + cost tracking |
 | `STOP_WHEN` | Graph termination conditions |
 | `AGENTS` | Node functions with model tier resolution |
+
+## Replay
+
+`infini replay <run_dir> --step s2 [--freeze-model-calls]` on a LangGraph mock
+trace stays on the LangGraph engine: the original `loopfile`, `loopfile_hash`
+and `engine.type` are preserved, and `replay_of` / `replay_from_step` are set.
+
+- Steps before the selected step are restored from the trace.
+- Normal replay executes only the remaining nodes through the adapter and
+  re-verifies. `--freeze-model-calls` copies the recorded steps and
+  verifications without executing anything.
+- If a step id repeats across iterations, the first occurrence is used.
+- If the trace can't be resumed (unknown step, missing fields), the missing
+  pieces are reported and nothing is written. The source trace is never modified.
+- Scope: offline mock traces only; live checkpoints are not supported.
+
+Runnable example: `python adapters/langgraph/examples/replay.py`.
 
 ## Tests
 

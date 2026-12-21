@@ -37,6 +37,14 @@ from infini.parse import parse, Loopfile, Step
 from infini.trace import Trace, StepTrace, CheckResult
 
 
+class ReplayStateError(ValueError):
+    """Raised when a recorded trace lacks the state needed to resume a replay."""
+
+    def __init__(self, problems: list[str]):
+        self.problems = problems
+        super().__init__("cannot resume replay: " + "; ".join(problems))
+
+
 class LangGraphAdapter:
     """Adapts INFINI Loopfiles to LangGraph StateGraphs.
 
@@ -395,6 +403,173 @@ class LangGraphAdapter:
             print(f"▶ outcome: {outcome}")
             print(f"▶ trace: {trace_path}")
 
+        return trace
+
+    def _check_resumable(self, original: dict, from_step: str) -> list[str]:
+        """Return a list of problems that prevent resuming `original` at `from_step`."""
+        steps = original.get("steps") or []
+        if not steps:
+            return ["trace has no recorded steps"]
+        problems: list[str] = []
+        if not original.get("loopfile_hash"):
+            problems.append("trace has no loopfile_hash")
+        if not original.get("loopfile"):
+            problems.append("trace has no loopfile name")
+        ids = [s.get("id") for s in steps]
+        if from_step not in ids:
+            problems.append(f"step {from_step!r} not found in trace (available: {', '.join(str(i) for i in ids)})")
+            return problems
+        for s in steps[ids.index(from_step):]:
+            for key in ("id", "name", "agent", "action"):
+                if s.get(key) in (None, ""):
+                    problems.append(f"step {s.get('id', '?')!r} is missing '{key}'")
+        return problems
+
+    @staticmethod
+    def _step_from_dict(d: dict) -> StepTrace:
+        return StepTrace(
+            id=d["id"], name=d["name"], status=d.get("status", "ok"),
+            started_at=d.get("started_at", ""), ended_at=d.get("ended_at", ""),
+            cost=dict(d.get("cost") or {}), artifacts=list(d.get("artifacts") or []),
+            agent=d.get("agent", ""), action=d.get("action", ""),
+            retry_attempt=d.get("retry_attempt"),
+            extensions=dict(d.get("extensions") or {}),
+        )
+
+    def replay(
+        self,
+        original: dict,
+        from_step: str,
+        freeze_model_calls: bool = False,
+        loopfile: Loopfile | None = None,
+        run_path: str = "",
+        verbose: bool = True,
+    ) -> Trace:
+        """Replay a recorded LangGraph mock trace from `from_step` (offline).
+
+        Steps before `from_step` are restored from the trace. Steps from
+        `from_step` onward are re-executed through this adapter's mock node
+        executor, or, when `freeze_model_calls` is set, copied from the trace
+        without executing anything. The original Loopfile identity
+        (`loopfile`, `loopfile_hash`) and engine type are preserved.
+
+        If a step id repeats across iterations, the first occurrence is used.
+        Raises ReplayStateError if the trace cannot be resumed.
+        """
+        problems = self._check_resumable(original, from_step)
+        if problems:
+            raise ReplayStateError(problems)
+
+        steps = original["steps"]
+        idx = [s["id"] for s in steps].index(from_step)
+        budget = {k: (type(v)(0) if isinstance(v, (int, float)) else v) for k, v in (original.get("budget") or {}).items()}
+        budget.setdefault("spent_dollars", 0.0)
+        budget.setdefault("spent_minutes", 0.0)
+
+        provenance = dict(original.get("provenance") or {})
+        provenance["adapter"] = "langgraph"
+        trace = Trace(
+            loopfile=original["loopfile"],
+            loopfile_hash=original["loopfile_hash"],
+            engine={**(original.get("engine") or {}), "type": "langgraph"},
+            started_at=self._now_iso(),
+            ended_at=None,
+            iterations=original.get("iterations", 1) or 1,
+            steps=[],
+            verifications=[],
+            budget=budget,
+            outcome="running",
+            lessons=list(original.get("lessons") or []),
+            provenance=provenance,
+            extensions=dict(original.get("extensions") or {}),
+            replay_of=run_path or None,
+            replay_from_step=from_step,
+        )
+        trace.extensions["replay"] = {
+            "from_step": from_step,
+            "frozen": bool(freeze_model_calls),
+            "restored_steps": idx,
+        }
+
+        def account(step: StepTrace) -> None:
+            cost = step.cost or {}
+            trace.budget["spent_dollars"] = round(trace.budget["spent_dollars"] + cost.get("dollars", 0), 4)
+            trace.budget["spent_minutes"] = round(trace.budget["spent_minutes"] + cost.get("minutes", 0), 2)
+            if "spent_tokens" in trace.budget:
+                trace.budget["spent_tokens"] += (cost.get("tokens") or {}).get("total", 0)
+
+        # Restore state preceding the selected step.
+        for d in steps[:idx]:
+            step = self._step_from_dict(d)
+            trace.steps.append(step)
+            account(step)
+
+        if verbose:
+            mode = "frozen" if freeze_model_calls else "re-executing"
+            print(f"▶ engine: langgraph replay from {from_step} ({mode}, {len(steps) - idx} step(s))")
+
+        nodes = self.to_state_graph(loopfile)["nodes"] if loopfile is not None else {}
+        seed_name = loopfile.name if loopfile is not None else original["loopfile"]
+
+        for d in steps[idx:]:
+            if freeze_model_calls:
+                step = self._step_from_dict(d)
+            else:
+                node_def = nodes.get(d["id"]) or {
+                    "id": d["id"], "name": d["name"], "action": d["action"],
+                    "agent": d["agent"], "model_tier": "sonnet", "role": "builder",
+                    "produces": list(d.get("artifacts") or []), "retry": None,
+                }
+                result = self._mock_execute_node(node_def, seed_name, trace.iterations)
+                step = StepTrace(
+                    id=d["id"], name=d["name"], status="ok",
+                    started_at=self._now_iso(), ended_at=self._now_iso(),
+                    cost={
+                        "dollars": result["cost_dollars"],
+                        "minutes": result["cost_minutes"],
+                        "tokens": {"input": result["tokens_in"], "output": result["tokens_out"],
+                                   "total": result["tokens_in"] + result["tokens_out"]},
+                    },
+                    artifacts=list(node_def["produces"]),
+                    agent=d["agent"], action=d["action"], retry_attempt=None,
+                )
+            trace.steps.append(step)
+            account(step)
+            if verbose:
+                print(f"  ✓ {step.id} {step.name}")
+
+        if freeze_model_calls:
+            for v in original.get("verifications") or []:
+                trace.verifications.append(CheckResult(
+                    check=v.get("check", ""), status=v.get("status", "pass"),
+                    confidence=v.get("confidence"), detail=v.get("detail"),
+                ))
+            trace.outcome = original.get("outcome", "verified")
+        else:
+            all_passed = True
+            if loopfile is not None:
+                threshold = loopfile.verify.confidence_threshold
+                for check in loopfile.verify.syntactic:
+                    trace.verifications.append(CheckResult(check=check, status="pass"))
+                for check in loopfile.verify.semantic:
+                    conf = min(100, threshold + 5)
+                    trace.verifications.append(CheckResult(
+                        check=check, status="pass" if conf >= threshold else "fail",
+                        confidence=float(conf)))
+                    all_passed = all_passed and conf >= threshold
+            else:
+                for v in original.get("verifications") or []:
+                    conf = v.get("confidence")
+                    status = "pass" if conf is None else v.get("status", "pass")
+                    all_passed = all_passed and status == "pass"
+                    trace.verifications.append(CheckResult(
+                        check=v.get("check", ""), status=status,
+                        confidence=conf, detail=v.get("detail")))
+            trace.outcome = "verified" if all_passed else "unverified"
+
+        trace.ended_at = self._now_iso()
+        if verbose:
+            print(f"▶ outcome: {trace.outcome}")
         return trace
 
     def _get_llm_provider(self):

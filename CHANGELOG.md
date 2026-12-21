@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [1.2.0] — Unreleased
 
+### Added
+- **LangGraph replay:** `infini replay` on LangGraph mock traces now resumes from the selected step through the LangGraph adapter, preserving the original Loopfile hash and engine type; `--freeze-model-calls` executes no nodes. Traces lacking resumable state report what is missing.
+
 ### Removed
 - **Unapproved bounty advertising:** removed `bounties/README.md` and `docs/adapter-bounty.md`, and stripped bounty, cash-reward, and prize language from certification docs, the registry README, and the archived launch playbook. The repository owner did not approve a bounty program.
 - **CODEOWNERS:** removed `.github/CODEOWNERS` so new pull requests no longer auto-request review from `@NickAltstein`.

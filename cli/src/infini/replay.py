@@ -24,6 +24,38 @@ from .trace import (
 console = Console()
 
 
+def _replay_langgraph(original, trace_path, from_step, freeze_model_calls, output_dir, verbose):
+    """Replay a LangGraph trace through the LangGraph adapter (offline mock)."""
+    import sys
+
+    adapter_dir = Path(__file__).resolve().parents[3] / "adapters" / "langgraph"
+    if str(adapter_dir) not in sys.path:
+        sys.path.insert(0, str(adapter_dir))
+    try:
+        from langgraph_adapter import LangGraphAdapter, ReplayStateError
+    except ImportError:
+        console.print(f"[red]LangGraph adapter not found at {adapter_dir}[/red]")
+        return {}
+
+    try:
+        replay_trace = LangGraphAdapter().replay(
+            original, from_step, freeze_model_calls=freeze_model_calls,
+            run_path=str(trace_path), verbose=verbose,
+        )
+    except ReplayStateError as e:
+        console.print(f"[red]{e}[/red]")
+        return {}
+
+    if output_dir is None:
+        output_dir = f"runs/replay-{from_step}"
+    out_path = save_trace(replay_trace, Path(output_dir) / "run.json")
+    if verbose:
+        console.print("\n[green]✓ replay complete[/green]")
+        console.print(f"[dim]  original: {trace_path}[/dim]")
+        console.print(f"[dim]  replay:   {out_path}[/dim]")
+    return replay_trace
+
+
 def replay(
     run_dir: str | Path,
     from_step: str | None = None,
@@ -62,6 +94,11 @@ def replay(
             console.print("[dim]  input mutations:[/dim]")
             for k, v in mutations.items():
                 console.print(f"[dim]    {k}: {v}[/dim]")
+
+    if original.get("engine", {}).get("type") == "langgraph":
+        return _replay_langgraph(
+            original, trace_path, from_step, freeze_model_calls, output_dir, verbose,
+        )
 
     # In V1 mock mode: re-execute from the named step
     # A real implementation would restore state and resume; the mock just re-runs.
