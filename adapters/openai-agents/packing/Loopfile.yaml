@@ -1,0 +1,26 @@
+LOOPFILE: "1.0"
+name: packing-check
+version: 1.0.0
+description: Reconcile the picking list against two physical crate scans.
+OBJECTIVE: Identify missing and surplus items before dispatch.
+AGENTS:
+  - { name: packer, role: builder, model_tier: sonnet }
+  - { name: checker, role: verifier, model_tier: haiku }
+STEPS:
+  - id: s1
+    name: tally
+    action: count_scans
+    uses: packer
+    produces: [counts.json]
+  - id: s2
+    name: compare
+    action: compare_order
+    uses: checker
+    depends_on: [s1]
+    produces: [exceptions.json]
+VERIFY:
+  syntactic: ["counts.json:valid_json", "exceptions.json:valid_json"]
+  semantic: []
+  confidence_threshold: 80
+BUDGET: { dollars: 1, minutes: 8 }
+STOP_WHEN: [all_verify_passed, "iterations>=1"]

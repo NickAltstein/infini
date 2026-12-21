@@ -11,7 +11,7 @@ from pathlib import Path
 from rich.console import Console
 from rich.table import Table
 
-from .engine import run as run_loop
+from .engine import runner_for
 from .parse import ParseError, parse_file
 
 console = Console()
@@ -42,6 +42,7 @@ def run_conformance(
     console.rule(f"[bold]INFINI Conformance Suite — {len(test_dirs)} tests[/bold]")
     console.print(f"[dim]  engine: {engine}  ·  mock: {mock}  ·  deterministic: True[/dim]\n")
 
+    run_loop = runner_for(engine, mock)
     results = []
     for test_dir in test_dirs:
         loopfile_path = test_dir / "Loopfile.yaml"

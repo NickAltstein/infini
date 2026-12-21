@@ -1,0 +1,22 @@
+adapter:
+  name: openai-agents
+  version: 0.1.0
+  spec: LOOPFILE-1.0
+  type: execution
+  description: Local typed OpenAI Agents SDK turns with INFINI verification and budgets.
+engine:
+  type: openai-agents
+  runtime: openai-agents
+  min_version: 0.28.0
+capabilities:
+  parse_loopfile: true
+  run_loop: true
+  verify: true
+  inspect_trace: true
+  budget: true
+  trace_export: true
+  replay: false
+  diff: false
+install:
+  pip: infini-cli[openai-agents]
+repo: https://github.com/NickAltstein/infini/tree/main/adapters/openai-agents

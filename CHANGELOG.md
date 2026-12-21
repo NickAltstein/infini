@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [1.2.0] — Unreleased
 
+### Added
+- Optional `openai-agents` engine for offline typed SDK turns. The CLI, conformance suite and adapter certification use the same runner and record the engine in each trace.
+
 ### Removed
 - **Unapproved bounty advertising:** removed `bounties/README.md` and `docs/adapter-bounty.md`, and stripped bounty, cash-reward, and prize language from certification docs, the registry README, and the archived launch playbook. The repository owner did not approve a bounty program.
 - **CODEOWNERS:** removed `.github/CODEOWNERS` so new pull requests no longer auto-request review from `@NickAltstein`.

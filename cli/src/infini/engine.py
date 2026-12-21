@@ -7,8 +7,9 @@ engine so no API key is required.
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Protocol
 
-from .mock import mock_execute, mock_verify
+from .mock import MockResult, mock_execute, mock_verify
 from .parse import Loopfile, Step
 from .trace import (
     Trace,
@@ -19,6 +20,34 @@ from .trace import (
     save_trace,
 )
 from .verifier import SyntacticVerifier
+
+
+class Stepper(Protocol):
+    name: str
+    version: str
+
+    def execute(
+        self, loopfile: Loopfile, step: Step, iteration: int, retry_attempt: int = 0
+    ) -> MockResult: ...
+
+
+class AdapterError(ValueError):
+    """An explicitly requested adapter cannot be used."""
+
+
+def runner_for(engine: str, mock: bool):
+    """Resolve the SDK only when requested, even in a conformance run."""
+    if engine != "openai-agents":
+        return run
+    if not mock:
+        raise AdapterError("openai-agents supports local --mock execution only")
+    try:
+        from .openai_agents import OpenAIAgentsAdapter
+    except ImportError as exc:
+        raise AdapterError(
+            "Install the optional SDK with pip install 'infini-cli[openai-agents]'"
+        ) from exc
+    return OpenAIAgentsAdapter().run
 
 
 class BudgetExceeded(Exception):
@@ -33,6 +62,8 @@ def run(
     verbose: bool = True,
     deterministic: bool = False,
     working_dir: str | Path | None = None,
+    *,
+    stepper: Stepper | None = None,
 ) -> Trace:
     """Execute a Loopfile. Returns the completed Trace.
 
@@ -43,12 +74,22 @@ def run(
         max_iterations: Hard cap on iterations (overrides STOP_WHEN if lower).
         verbose: Print progress to stdout.
         deterministic: If True, all verifiers pass on iteration 1 (for conformance).
+        stepper: Optional backend that also receives every retry.
         working_dir: If set, syntactic checks run against this directory
                      (real filesystem + subprocess checks). If None,
                      syntactic checks are skipped — pure mock mode preserves
                      conformance.
     """
-    trace = new_trace(loopfile.name, _serialize(loopfile))
+    engine_type = stepper.name if stepper is not None else "infini-reference"
+    trace = new_trace(loopfile.name, _serialize(loopfile), engine_type=engine_type)
+    if stepper is not None:
+        trace.engine["version"] = stepper.version
+
+    def execute(step: Step, iteration: int, retry_attempt: int = 0) -> MockResult:
+        if stepper is not None:
+            return stepper.execute(loopfile, step, iteration, retry_attempt)
+        return _execute_step(loopfile, step, iteration, mock, retry_attempt=retry_attempt)
+
 
     # MCP: record the declared TOOLS servers in the trace. The mock
     # engine never launches servers (determinism); the live engine
@@ -105,7 +146,7 @@ def run(
     }
 
     if verbose:
-        _log(f"▶ engine: infini-reference {'(mock)' if mock else '(live)'}")
+        _log(f"▶ engine: {engine_type} {'(mock)' if mock else '(live)'}")
         _log("▶ reading state... none found, starting fresh")
         _log(f"▶ objective: {loopfile.objective}")
         _log(f"▶ budget: ${loopfile.budget.dollars} / {loopfile.budget.minutes}m (payment: {loopfile.budget.payment_method}, settlement: {loopfile.budget.settlement})")
@@ -125,14 +166,14 @@ def run(
 
         # Execute all steps
         for step in loopfile.steps:
-            result = _execute_step(loopfile, step, iteration, mock)
+            result = execute(step, iteration)
 
             if result.status == "failed" and step.retry:
                 # Retry
                 for attempt in range(1, step.retry.get("max", 3) + 1):
                     if verbose:
                         _log(f"  ⚠ {step.id} {step.name} failed, retry {attempt}/{step.retry.get('max', 3)}")
-                    result = _execute_step(loopfile, step, iteration, mock, retry_attempt=attempt)
+                    result = execute(step, iteration, retry_attempt=attempt)
                     if result.status == "ok":
                         break
 
@@ -331,6 +372,24 @@ def run(
     return trace
 
 
+def step_arguments(loopfile: Loopfile, step: Step, iteration: int, retry_attempt: int) -> dict:
+    """Build the same deterministic input for every local backend."""
+    agent = next((a for a in loopfile.agents if a.name == step.uses), None)
+    model_tier = agent.model_tier if agent else "sonnet"
+    role = agent.role if agent else "builder"
+    return {
+        "step_id": step.id,
+        "step_name": step.name,
+        "action": step.action,
+        "agent_role": role,
+        "model_tier": model_tier,
+        "produces": step.produces,
+        "loopfile_name": loopfile.name,
+        "iteration": iteration,
+        "retry_attempt": retry_attempt,
+    }
+
+
 def _execute_step(
     loopfile: Loopfile,
     step: Step,
@@ -341,15 +400,7 @@ def _execute_step(
     """Execute a single step. Returns a MockResult (or equivalent)."""
     if mock:
         # Find the agent
-        agent = next((a for a in loopfile.agents if a.name == step.uses), None)
-        model_tier = agent.model_tier if agent else "sonnet"
-        role = agent.role if agent else "builder"
-        return mock_execute(
-            step_id=step.id, step_name=step.name, action=step.action,
-            agent_role=role, model_tier=model_tier, produces=step.produces,
-            loopfile_name=loopfile.name, iteration=iteration,
-            retry_attempt=retry_attempt,
-        )
+        return mock_execute(**step_arguments(loopfile, step, iteration, retry_attempt))
     else:
         # Live mode: route to the live MCP engine
         # This is reached only if run() is called with mock=False and no --plan
