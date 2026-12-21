@@ -1,0 +1,61 @@
+{
+  "pdf_pages": 18,
+  "layout": "saddle-stitch-ltr-tail-null-v1",
+  "sheets": [
+    {
+      "sheet": 1,
+      "front": [
+        null,
+        1
+      ],
+      "back": [
+        2,
+        14
+      ]
+    },
+    {
+      "sheet": 2,
+      "front": [
+        18,
+        3
+      ],
+      "back": [
+        17,
+        4
+      ]
+    },
+    {
+      "sheet": 3,
+      "front": [
+        16,
+        5
+      ],
+      "back": [
+        6,
+        6
+      ]
+    },
+    {
+      "sheet": 4,
+      "front": [
+        null,
+        7
+      ],
+      "back": [
+        8,
+        13
+      ]
+    },
+    {
+      "sheet": 5,
+      "front": [
+        12,
+        9
+      ],
+      "back": [
+        10,
+        11
+      ]
+    }
+  ]
+}

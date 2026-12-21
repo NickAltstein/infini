@@ -1,0 +1,113 @@
+LOOPFILE: "1.0"
+name: print-imposition
+version: "1.0.0"
+description: Check saddle-stitch sheet positions and page inventory independently before production.
+OBJECTIVE: Compare an ordered PDF page range with a shop signature plan and issue a position-specific hold or pass decision under explicit folding and padding conventions.
+AGENTS:
+  - name: intake
+    role: researcher
+    model_tier: mock
+    prompt: >-
+      Validate the supplied job object containing exactly pdf_pages, layout and sheets.
+      Require layout saddle-stitch-ltr-tail-null-v1, an integer page count from 1 through 400 and 1 through 100 sheet records.
+      Each record contains exactly sheet, front and back. Require distinct integer sheet IDs from 1 through 100.
+      Each face is a two-element array of integer PDF page numbers in range or null. Reject booleans and malformed input.
+      Preserve the submitted positions without correcting them.
+  - name: fold_planner
+    role: planner
+    model_tier: mock
+    prompt: >-
+      Derive the reference map solely from the validated PDF page count N.
+      Let P be the smallest multiple of four at least N. Number sheets from the outside inward.
+      For zero-based depth k assign front left and right as P-2k and 1+2k, then back left and right as 2+2k and P-1-2k.
+      View both faces upright after turning the sheet about its vertical axis. Replace every logical number above N with null.
+      Record the expected sheet IDs and positions using S1.front.left style addresses.
+  - name: plan_reader
+    role: builder
+    model_tier: mock
+    prompt: >-
+      Index the validated shop records by numeric sheet ID without renumbering them.
+      Read front then back and left then right. Preserve every null and every occurrence of a page.
+      Emit the submitted sheet IDs, address-to-value map and ordered occurrence lists.
+  - name: position_verifier
+    role: verifier
+    model_tier: mock
+    prompt: >-
+      Join the reference and submitted maps on sheet ID and face position.
+      List missing and extra sheet IDs separately. Compare every address on common sheets and retain expected and actual values for differences.
+      Report reciprocal exchanges of two distinct numbered pages only when each occurs exactly once in the full submission.
+      Record expected and actual blank addresses independently.
+  - name: inventory_verifier
+    role: verifier
+    model_tier: mock
+    prompt: >-
+      Compare the complete integer range from 1 through the validated PDF page count with all submitted occurrences including extra sheets.
+      Exclude null from numbered inventory. List missing pages and every address of each repeated page in ascending page order.
+      Do not infer coverage from sheet totals or face sums.
+  - name: release_reviewer
+    role: verifier
+    model_tier: mock
+    prompt: >-
+      Combine positional findings and inventory findings with the validated job counts.
+      Issue HOLD for any missing or extra sheet, slot difference, missing page or repeated page. Otherwise issue PASS.
+      Preserve ordered findings, reciprocal page pairs and both blank address lists in the final audit.
+      A correctly reported HOLD is a successful audit deliverable.
+STEPS:
+  - id: validate_job
+    name: Validate PDF count and shop signature records
+    action: imposition.validate_job_contract
+    uses: intake
+    produces: [validated-job.json]
+    retry: {max: 1, backoff: constant}
+  - id: derive_fold_map
+    name: Derive the padded saddle-stitch reference map
+    action: imposition.derive_saddle_stitch_positions
+    uses: fold_planner
+    depends_on: [validate_job]
+    produces: [reference-map.json]
+    retry: {max: 1, backoff: constant}
+  - id: index_shop_plan
+    name: Index submitted sheet faces and page occurrences
+    action: imposition.index_submitted_positions
+    uses: plan_reader
+    depends_on: [validate_job]
+    produces: [shop-map.json]
+    retry: {max: 1, backoff: constant}
+  - id: compare_fold_positions
+    name: Locate incorrect slots and reciprocal exchanges
+    action: imposition.compare_sheet_coordinates
+    uses: position_verifier
+    depends_on: [derive_fold_map, index_shop_plan]
+    produces: [position-findings.json]
+    retry: {max: 1, backoff: constant}
+  - id: reconcile_page_inventory
+    name: Reconcile numbered pages against the PDF range
+    action: imposition.reconcile_page_occurrences
+    uses: inventory_verifier
+    depends_on: [validate_job, index_shop_plan]
+    produces: [inventory-findings.json]
+    retry: {max: 1, backoff: constant}
+  - id: decide_production_status
+    name: Consolidate discrepancies into a production decision
+    action: imposition.issue_prepress_decision
+    uses: release_reviewer
+    depends_on: [validate_job, compare_fold_positions, reconcile_page_inventory]
+    produces: [imposition-audit.json]
+    retry: {max: 1, backoff: constant}
+VERIFY:
+  syntactic:
+    - "validated-job.json:valid_json"
+    - "reference-map.json:valid_json"
+    - "shop-map.json:valid_json"
+    - "position-findings.json:valid_json"
+    - "inventory-findings.json:valid_json"
+    - "imposition-audit.json:valid_json"
+    - "imposition-audit.json:non_empty"
+  semantic: []
+  confidence_threshold: 100
+BUDGET:
+  dollars: 1
+  minutes: 45
+STOP_WHEN:
+  - all_verify_passed
+  - "iterations>=2"
