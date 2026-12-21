@@ -1,0 +1,18 @@
+LOOPFILE: "1.0"
+name: release-review
+version: 1.0.0
+OBJECTIVE: Check release metadata and join independent evidence before publishing.
+AGENTS:
+  - { name: build, role: builder, model_tier: sonnet }
+  - { name: reviewer, role: verifier, model_tier: haiku }
+STEPS:
+  - { id: manifest, name: Read manifest, action: load, uses: build, produces: [package.json] }
+  - { id: publish, name: Assemble report, action: summarize, uses: reviewer, depends_on: [license, runtime], produces: [report.json] }
+  - { id: license, name: Check license, action: license, uses: reviewer, depends_on: [manifest], produces: [license.json] }
+  - { id: runtime, name: Check engine, action: runtime, uses: reviewer, depends_on: [manifest], produces: [runtime.json] }
+VERIFY:
+  syntactic: ["report.json:valid_json", "report.json:contains:license.json", "report.json:contains:runtime.json"]
+  semantic: []
+  confidence_threshold: 0
+BUDGET: { dollars: 1, minutes: 12, tokens: 24000 }
+STOP_WHEN: [all_verify_passed, "iterations>=1"]
