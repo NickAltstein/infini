@@ -13,7 +13,6 @@ Three tiers of certification for adapters that conform to the INFINI spec.
 **What you get:**
 - Badge on your adapter README
 - Listed in the [compatibility matrix](../spec/compatibility.md) as "Bronze"
-- Eligible for $500 [adapter bounty](adapter-bounty.md)
 
 **How to earn:**
 ```bash
@@ -34,7 +33,6 @@ infini certify adapters/my-adapter --mock
 **What you get:**
 - "Silver" badge on your adapter README
 - Listed in the [INFINI Registry](../registry/)
-- Eligible for $1,000 adapter bounty (cumulative with Bronze)
 
 **How to earn:**
 ```bash
@@ -56,7 +54,6 @@ infini certify adapters/my-adapter --mock
 **What you get:**
 - "INFINI Certified" Gold badge
 - Featured in documentation and marketplace
-- Eligible for $2,000 adapter bounty (cumulative)
 - Priority support from INFINI maintainers
 
 **How to earn:**
@@ -80,7 +77,6 @@ infini certify adapters/my-adapter --mock
 **What you get:**
 - "Platinum" badge — the highest level
 - Co-marketing with INFINI
-- Eligible for $5,000 adapter bounty (cumulative: $8,500 total)
 - Speaking opportunities at INFINI events
 
 **How to earn:**
@@ -111,4 +107,4 @@ cp -r sdk/minimal-adapter adapters/my-framework
 infini certify adapters/my-framework --mock
 ```
 
-📖 **[Adapter SDK →](../sdk/)** · **[Certification Guide →](../sdk/certification-guide.md)** · **[Bounty Program →](adapter-bounty.md)**
+📖 **[Adapter SDK →](../sdk/)** · **[Certification Guide →](../sdk/certification-guide.md)**
