@@ -1,0 +1,82 @@
+LOOPFILE: "1.0"
+name: press-capacity
+version: "1.0.0"
+description: Audit a manufacturing promise against shift windows, merged maintenance and a single setup, then report attainable whole units, lost minutes and the remaining shortfall.
+OBJECTIVE: Determine whether one press can complete a promised quantity within its supplied shifts using integer minutes, uninterrupted production cycles and one retained setup.
+AGENTS:
+  - name: intake
+    role: researcher
+    model_tier: mock
+    prompt: >-
+      Validate the supplied data object for one press and one order. Require nonempty press_id and order_id strings, positive integer promised_units and cycle_minutes, nonnegative integer setup_minutes, a nonempty shifts array and a maintenance array. Each interval must contain two nonnegative integer endpoints in increasing order on one elapsed-minute axis. Reject booleans, overlapping shifts and unexpected fields. Preserve the validated inputs and sort intervals by start.
+  - name: calendar
+    role: builder
+    model_tier: mock
+    prompt: >-
+      Read press-order.json. Treat intervals as half-open. Merge overlapping or touching maintenance intervals, intersect their union with each shift and retain the complementary uninterrupted windows. Keep shift boundaries even when shifts touch. Emit the clipped downtime intervals, free windows and their duration totals alongside total shift minutes.
+  - name: requirements
+    role: planner
+    model_tier: mock
+    prompt: >-
+      Read press-order.json. Preserve the press and order identifiers, promised quantity, cycle duration and setup duration. Multiply promised units by cycle minutes to derive required production minutes. Add setup only once to calculate the minimum total minutes needed before accounting for interruptions.
+  - name: capacity
+    role: builder
+    model_tier: mock
+    prompt: >-
+      Join availability.json and cycle-target.json. Place the entire setup at the beginning of the earliest free window that can hold it. A zero setup is already complete. Retain completed setup across subsequent interruptions and shifts. Before setup, record all free minutes as idle. Afterwards, count whole uninterrupted cycles independently in each window using integer division. Report each window, setup charge, attainable units and idle remainder. If setup never fits, report zero units and no setup charge.
+  - name: reviewer
+    role: verifier
+    model_tier: mock
+    prompt: >-
+      Reconcile window-ledger.json with availability.json and cycle-target.json. Check that shift minutes equal downtime plus actual setup plus production plus idle minutes. Confirm the setup is charged at most once and no cycle crosses a window boundary. Report identifiers, clipped downtime, window evidence, minute totals, promised and attainable units, nonnegative shortfall, status and a corrective action. Distinguish blocked setup from insufficient cycle capacity.
+STEPS:
+  - id: validate_press_order
+    name: Validate the press order and elapsed-minute intervals
+    action: press.validate_order_inputs
+    uses: intake
+    produces: [press-order.json]
+    retry: { max: 1, backoff: constant }
+  - id: partition_shift_availability
+    name: Merge maintenance and partition shifts into free windows
+    action: calendar.partition_press_windows
+    uses: calendar
+    depends_on: [validate_press_order]
+    produces: [availability.json]
+    retry: { max: 1, backoff: constant }
+  - id: derive_cycle_requirement
+    name: Translate the promise into production and setup minutes
+    action: press.derive_cycle_target
+    uses: requirements
+    depends_on: [validate_press_order]
+    produces: [cycle-target.json]
+    retry: { max: 1, backoff: constant }
+  - id: pack_uninterrupted_cycles
+    name: Place setup once and count complete cycles per window
+    action: press.allocate_setup_and_cycles
+    uses: capacity
+    depends_on: [partition_shift_availability, derive_cycle_requirement]
+    produces: [window-ledger.json]
+    retry: { max: 1, backoff: constant }
+  - id: reconcile_capacity_promise
+    name: Reconcile minutes and issue the capacity decision
+    action: press.reconcile_capacity_shortfall
+    uses: reviewer
+    depends_on: [partition_shift_availability, derive_cycle_requirement, pack_uninterrupted_cycles]
+    produces: [capacity-audit.json]
+    retry: { max: 1, backoff: constant }
+VERIFY:
+  syntactic:
+    - "press-order.json:valid_json"
+    - "availability.json:valid_json"
+    - "cycle-target.json:valid_json"
+    - "window-ledger.json:valid_json"
+    - "capacity-audit.json:exists"
+    - "capacity-audit.json:valid_json"
+  semantic: []
+  confidence_threshold: 90
+BUDGET:
+  dollars: 1
+  minutes: 30
+STOP_WHEN:
+  - all_verify_passed
+  - "iterations>=2"
