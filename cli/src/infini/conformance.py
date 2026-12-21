@@ -61,6 +61,7 @@ def run_conformance(
         try:
             trace = run_loop(
                 lf,
+                engine=engine,
                 output_dir=run_dir,
                 mock=mock,
                 max_iterations=5,

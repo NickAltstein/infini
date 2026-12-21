@@ -1,0 +1,22 @@
+adapter:
+  name: autogen
+  version: 0.1.0
+  spec: LOOPFILE-1.0
+  type: execution
+  description: Microsoft AutoGen Core routes Loopfile steps to local mock workers.
+
+engine:
+  type: autogen
+  runtime: autogen-core
+  min_version: "0.7.5"
+
+capabilities:
+  parse_loopfile: true
+  run_loop: true
+  verify: true
+  memory: true
+  budget: true
+  trace_export: true
+
+install:
+  pip: infini-cli[autogen]
