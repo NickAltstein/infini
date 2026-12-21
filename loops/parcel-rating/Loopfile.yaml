@@ -1,0 +1,38 @@
+LOOPFILE: "1.0"
+name: parcel-rating
+version: 1.0.0
+description: Reconcile multi-carton invoices at the billing grain and show which alternative rounding rules fit each disputed charge.
+OBJECTIVE: Compare a carton manifest to one base charge per consignment without cancelling opposing discrepancies or guessing a cause.
+AGENTS:
+  - {name: intake, role: researcher, model_tier: haiku}
+  - {name: rater, role: builder, model_tier: haiku}
+  - {name: reviewer, role: verifier, model_tier: haiku}
+STEPS:
+  - id: index
+    name: Group cartons and invoice lines by consignment
+    action: parcel.index
+    uses: intake
+    produces: [index.json]
+    retry: {max: 1, backoff: constant}
+  - id: rate
+    name: Apply the weight rule separately to each carton
+    action: parcel.rate
+    uses: rater
+    depends_on: [index]
+    produces: [weights.json]
+    retry: {max: 1, backoff: constant}
+  - id: reconcile
+    name: Compare invoiced amounts and preserve alternative explanations
+    action: parcel.reconcile
+    uses: reviewer
+    depends_on: [index, rate]
+    produces: [review.json]
+    retry: {max: 1, backoff: constant}
+VERIFY:
+  syntactic:
+    - "python3 audit.py fixtures/invoice.json --check expected:exit_zero"
+    - "python3 -m unittest discover -s . -p test_audit.py:exit_zero"
+  semantic: []
+  confidence_threshold: 100
+BUDGET: {dollars: 1, minutes: 10}
+STOP_WHEN: [all_verify_passed, "iterations>=1"]

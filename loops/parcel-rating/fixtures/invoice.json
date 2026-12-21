@@ -1,0 +1,22 @@
+{
+  "tariff": {"currency": "USD", "cm3_per_kg": 5000, "step_g": 500, "cents_per_step": 125},
+  "cartons": [
+    {"shipment": "MIX", "carton": "A", "grams": 1500, "cm": [10,10,10]},
+    {"shipment": "MIX", "carton": "B", "grams": 200, "cm": [25,20,15]},
+    {"shipment": "ROUND", "carton": "A", "grams": 501, "cm": [10,10,10]},
+    {"shipment": "ROUND", "carton": "B", "grams": 501, "cm": [10,10,10]},
+    {"shipment": "MATCH", "carton": "A", "grams": 500, "cm": [25,10,10]},
+    {"shipment": "EXTRA", "carton": "A", "grams": 501, "cm": [10,10,10]},
+    {"shipment": "WAIT", "carton": "A", "grams": 750, "cm": [10,10,10]},
+    {"shipment": "TWICE", "carton": "A", "grams": 120, "cm": [10,10,10]}
+  ],
+  "lines": [
+    {"shipment": "MIX", "cents": 500},
+    {"shipment": "ROUND", "cents": 375},
+    {"shipment": "MATCH", "cents": 125},
+    {"shipment": "EXTRA", "cents": 625},
+    {"shipment": "TWICE", "cents": 125},
+    {"shipment": "TWICE", "cents": 125},
+    {"shipment": "UNKNOWN", "cents": 200}
+  ]
+}

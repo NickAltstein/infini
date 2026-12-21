@@ -1,0 +1,65 @@
+{
+  "shipments": {
+    "EXTRA": {
+      "also_fits": [],
+      "billed_cents": 625,
+      "delta_cents": 375,
+      "expected_cents": 250,
+      "status": "over"
+    },
+    "MATCH": {
+      "also_fits": [],
+      "billed_cents": 125,
+      "delta_cents": 0,
+      "expected_cents": 125,
+      "status": "match"
+    },
+    "MIX": {
+      "also_fits": [
+        "pool_first"
+      ],
+      "billed_cents": 500,
+      "delta_cents": -250,
+      "expected_cents": 750,
+      "status": "under"
+    },
+    "ROUND": {
+      "also_fits": [
+        "round_once",
+        "pool_first"
+      ],
+      "billed_cents": 375,
+      "delta_cents": -125,
+      "expected_cents": 500,
+      "status": "under"
+    },
+    "TWICE": {
+      "reasons": [
+        "multiple_charges"
+      ],
+      "status": "hold"
+    },
+    "UNKNOWN": {
+      "reasons": [
+        "no_manifest"
+      ],
+      "status": "hold"
+    },
+    "WAIT": {
+      "reasons": [
+        "no_charge"
+      ],
+      "status": "hold"
+    }
+  },
+  "summary": {
+    "currency": "USD",
+    "disputed": 3,
+    "held": 3,
+    "matched": 1,
+    "net_cents": 0,
+    "over_cents": 375,
+    "review_required": true,
+    "under_cents": 375
+  }
+}
