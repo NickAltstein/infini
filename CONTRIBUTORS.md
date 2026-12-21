@@ -13,6 +13,7 @@ This project exists because of the people who contribute to it.
 | `adapters/hermes/` | INFINI team | reference |
 | `adapters/openclaw/` | INFINI team | reference |
 | `adapters/langgraph/` | INFINI team | preview |
+| `adapters/autogen/` | — | preview (mock only) |
 | `adapters/crewai/` | — | help wanted |
 | `adapters/mastra/` | — | help wanted |
 | `adapters/goose/` | — | help wanted |

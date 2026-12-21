@@ -117,10 +117,41 @@ def run(loopfile: str, mock: bool, plan: bool, engine: str, output: str, max_ite
         console.print("[dim]The CrewAI adapter is not built yet (status: not built). See adapters/crewai/adapter.yaml[/dim]")
         sys.exit(1)
 
-    if engine in ("autogen", "mastra", "openai-agents"):
+    if engine in ("mastra", "openai-agents"):
         console.print(f"[red]✗ Engine '{engine}' is not implemented.[/red]")
         console.print(f"[dim]The {engine} adapter is not built yet (status: not built). See adapters/[/dim]")
         sys.exit(1)
+
+    if engine == "autogen":
+        if not mock:
+            console.print("[red]✗ Live execution for engine 'autogen' is not implemented.[/red]")
+            console.print("[dim]Use --mock. See adapters/autogen/README.md[/dim]")
+            sys.exit(1)
+
+        import sys as _sys
+        from pathlib import Path as _Path
+        _repo_root = _Path(__file__).parent.parent.parent.parent
+        _sys.path.insert(0, str(_repo_root / "adapters" / "autogen"))
+        from autogen_adapter import AutoGenAdapter
+
+        trace = AutoGenAdapter().run(
+            lf, mock=mock, output_dir=output,
+            max_iterations=max_iterations, verbose=not quiet,
+        )
+
+        if otel:
+            from .otel import export_trace_to_otel_json
+            export_trace_to_otel_json(Path(output) / "run.json", Path(output) / "otel-trace.json")
+
+        if trace.outcome == "verified":
+            console.print(f"\n[green]✓ shipped (autogen).[/green] trace: {Path(output) / 'run.json'}")
+        elif trace.outcome == "budget_exceeded":
+            console.print(f"\n[red]✗ budget exceeded.[/red] trace: {Path(output) / 'run.json'}")
+            sys.exit(1)
+        else:
+            console.print(f"\n[yellow]⚠ unverified.[/yellow] trace: {Path(output) / 'run.json'}")
+            sys.exit(1)
+        return
 
     if engine == "langgraph":
         import sys as _sys

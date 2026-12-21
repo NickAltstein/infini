@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [1.2.0] — Unreleased
 
+### Added
+- **AutoGen adapter (preview, mock only):** `adapters/autogen/` with manifest, README, example Loopfile and tests. `infini run --engine autogen --mock` emits a `run.json` trace; `--live` fails closed.
+
 ### Removed
 - **Unapproved bounty advertising:** removed `bounties/README.md` and `docs/adapter-bounty.md`, and stripped bounty, cash-reward, and prize language from certification docs, the registry README, and the archived launch playbook. The repository owner did not approve a bounty program.
 - **CODEOWNERS:** removed `.github/CODEOWNERS` so new pull requests no longer auto-request review from `@NickAltstein`.
