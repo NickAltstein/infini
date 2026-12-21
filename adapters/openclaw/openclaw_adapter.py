@@ -151,8 +151,8 @@ class OpenClawAdapter:
     def execute_tool(self, tool_name: str, **kwargs) -> dict:
         """Execute a resolved OpenClaw tool.
 
-        In mock mode, returns a simulated result.
-        In live mode, calls the OpenClaw CLI to run the skill.
+        This standalone skill helper simulates a result. Live Gateway
+        execution is provided by infini.openclaw and does not run skills.
         """
         if tool_name.startswith("openclaw."):
             skill_name = tool_name.replace("openclaw.", "").replace("_", "-")
@@ -254,7 +254,20 @@ def run_with_openclaw(
     output_dir: str = "runs/latest",
     verbose: bool = True,
 ) -> dict:
-    """Run a Loopfile with OpenClaw skill resolution."""
+    """Preserve the legacy summary API and route explicit live runs to the packaged adapter."""
+    if not mock:
+        from infini.openclaw import run
+        from infini.parse import parse_file
+
+        trace = run(parse_file(loopfile_path), output_dir, mock=False, verbose=verbose)
+        return {
+            "engine": "openclaw",
+            "outcome": trace.outcome,
+            "steps": len(trace.steps),
+            "tools_resolved": 0,
+            "mock": False,
+        }
+
     with open(loopfile_path) as f:
         lf = yaml.safe_load(f)
 
@@ -281,7 +294,7 @@ def run_with_openclaw(
 
     result = {
         "engine": "openclaw",
-        "outcome": "verified" if mock else "running",
+        "outcome": "verified",
         "steps": len(lf.get("STEPS", [])),
         "tools_resolved": len(tools_block),
         "mock": mock,
