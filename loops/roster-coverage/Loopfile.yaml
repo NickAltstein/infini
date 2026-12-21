@@ -1,0 +1,41 @@
+LOOPFILE: "1.0"
+name: roster-coverage
+version: 1.0.0
+description: "Find missing or double-booked staff in a frozen support roster."
+OBJECTIVE: >
+  Review the shortfall and repaired handoff fixtures. Report all understaffed
+  intervals in UTC and identify conflicting shift IDs. Leave staffing decisions
+  with the duty manager and never change a rota.
+AGENTS:
+  - {name: scheduler, role: researcher, model_tier: haiku}
+  - {name: reviewer, role: verifier, model_tier: haiku}
+STEPS:
+  - id: before
+    name: Inspect the overnight coverage gap
+    action: "Run python roster.py fixtures/shortfall.json and keep the JSON response."
+    uses: scheduler
+    retry: {max: 1, backoff: constant}
+  - id: after
+    name: Check the proposed relief assignment separately
+    action: "Run python roster.py fixtures/repaired.json and keep the JSON response."
+    uses: scheduler
+    retry: {max: 1, backoff: constant}
+  - id: compare
+    name: Confirm that both desks are covered after the change
+    action: >
+      Compare both reports against expected/. Reject differences. Identify the
+      two conflicting shifts, the missing headcount on each desk and the exact
+      time window. Never send a page or publish the schedule.
+    depends_on: [before, after]
+    uses: reviewer
+    retry: {max: 1, backoff: constant}
+VERIFY:
+  syntactic:
+    - "python roster.py fixtures/shortfall.json --expect expected/shortfall.json:exit_zero"
+    - "python roster.py fixtures/repaired.json --expect expected/repaired.json:exit_zero"
+    - "python -m unittest -q test_roster:exit_zero"
+  semantic: []
+  confidence_threshold: 80
+BUDGET: {dollars: 1, minutes: 15}
+STOP_WHEN: [all_verify_passed, "iterations>=2"]
+
