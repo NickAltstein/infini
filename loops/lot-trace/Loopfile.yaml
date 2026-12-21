@@ -1,0 +1,37 @@
+LOOPFILE: "1.0"
+name: lot-trace
+version: 1.0.0
+description: Trace a misprinted component through splits and merges to outbound shipments.
+OBJECTIVE: >
+  Given snapshot.json, prepare a review queue with every shipment descended
+  from the flagged lot exactly once. Show a path to the source for each
+  affected lot. Do not change orders or contact recipients.
+AGENTS:
+  - name: planner
+    role: builder
+    model_tier: haiku
+    tools: [file_system]
+    prompt: >
+      Follow parent-to-child edges from the flagged lot. Save one witness
+      parent per reachable lot in scope.json, with null for the root.
+      Select shipments by lot, keyed by shipment ID, in review.json.
+  - name: auditor
+    role: verifier
+    model_tier: haiku
+    tools: [file_system]
+    prompt: >
+      Check each witness against the source snapshot, then inspect every
+      transformation for missed branches and compare all shipment records.
+STEPS:
+  - { id: trace, name: trace-lots, action: inventory.trace, uses: planner, produces: [scope.json], retry: { max: 1, backoff: constant } }
+  - { id: select, name: list-shipments, action: inventory.select, uses: planner, depends_on: [trace], produces: [review.json], retry: { max: 1, backoff: constant } }
+  - { id: audit, name: audit-coverage, action: inventory.audit, uses: auditor, depends_on: [select], retry: { max: 1, backoff: constant } }
+VERIFY:
+  syntactic:
+    - "scope.json:valid_json"
+    - "review.json:valid_json"
+    - "python3 lots.py check:exit_zero"
+  semantic: []
+  confidence_threshold: 100
+BUDGET: { dollars: 1, minutes: 10 }
+STOP_WHEN: [all_verify_passed, iterations>=1]
