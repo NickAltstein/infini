@@ -1,0 +1,16 @@
+{
+  "decision": "review",
+  "intervals": [
+    {
+      "start": "2026-12-21T16:00Z",
+      "end": "2026-12-21T16:15Z",
+      "findings": {
+        "gaps": [
+          {"desk": "chat", "min": 1, "present": [], "short": 1},
+          {"desk": "phone", "min": 1, "present": [], "short": 1}
+        ],
+        "conflicts": [{"person": "alex", "shift_ids": ["c1", "p2"]}]
+      }
+    }
+  ]
+}

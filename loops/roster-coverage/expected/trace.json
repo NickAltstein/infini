@@ -1,0 +1,6 @@
+{
+  "outcome": "verified",
+  "iterations": 1,
+  "steps": ["before", "after", "compare"],
+  "checks": ["pass", "pass", "pass"]
+}
