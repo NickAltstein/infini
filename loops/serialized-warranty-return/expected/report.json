@@ -1,0 +1,81 @@
+{
+  "decisions": [
+    {
+      "claim_id": "C01",
+      "serial": "PACK-A",
+      "status": "MATCHED",
+      "reasons": [],
+      "scan_ids": [
+        "S01"
+      ]
+    },
+    {
+      "claim_id": "C02",
+      "serial": "PACK-B",
+      "status": "HOLD",
+      "reasons": [
+        "SERIAL_MISMATCH"
+      ],
+      "scan_ids": [
+        "S02"
+      ]
+    },
+    {
+      "claim_id": "C03",
+      "serial": "PACK-C",
+      "status": "HOLD",
+      "reasons": [
+        "SERIAL_MISMATCH"
+      ],
+      "scan_ids": [
+        "S03"
+      ]
+    },
+    {
+      "claim_id": "C04",
+      "serial": "PACK-D",
+      "status": "HOLD",
+      "reasons": [
+        "MISSING_SCAN"
+      ],
+      "scan_ids": []
+    },
+    {
+      "claim_id": "C05",
+      "serial": "PACK-E",
+      "status": "HOLD",
+      "reasons": [
+        "MULTIPLE_SCANS"
+      ],
+      "scan_ids": [
+        "S05",
+        "S06"
+      ]
+    },
+    {
+      "claim_id": "C06",
+      "serial": "PACK-F",
+      "status": "HOLD",
+      "reasons": [
+        "MULTIPLE_CLAIMS"
+      ],
+      "scan_ids": [
+        "S07"
+      ]
+    },
+    {
+      "claim_id": "C07",
+      "serial": "PACK-F",
+      "status": "HOLD",
+      "reasons": [
+        "MULTIPLE_CLAIMS"
+      ],
+      "scan_ids": [
+        "S08"
+      ]
+    }
+  ],
+  "orphan_scan_ids": [
+    "S09"
+  ]
+}

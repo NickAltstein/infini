@@ -1,0 +1,6 @@
+{
+  "expected_outcome": "verified",
+  "expected_steps": 1,
+  "max_iterations": 2,
+  "mode": "deterministic mock; does not certify fixture evidence"
+}
