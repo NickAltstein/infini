@@ -1,0 +1,41 @@
+{
+  "loopfile": "archive-volumes",
+  "iterations": 1,
+  "steps": [
+    {
+      "id": "validate_handover_batch",
+      "artifacts": [
+        "validated-batch.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "index_retention_ranges",
+      "artifacts": [
+        "manifest-index.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "build_box_boundary_events",
+      "artifacts": [
+        "box-events.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "reconcile_series_coverage",
+      "artifacts": [
+        "series-coverage.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "issue_handover_decision",
+      "artifacts": [
+        "handover-report.json"
+      ],
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+LOOPFILE: "1.0"
+name: archive-volumes
+version: "1.0.0"
+description: Reconcile physical archive box labels with inclusive folder ranges in a departmental retention manifest.
+OBJECTIVE: Identify every folder interval with missing, overlapping or unauthorized box coverage and hold the handover whenever any series fails reconciliation.
+AGENTS:
+  - name: intake
+    role: builder
+    model_tier: local
+    prompt: >-
+      Accept one supplied batch containing only from_dept, to_dept, manifest and boxes.
+      Require distinct department codes consisting of D- and two digits.
+      Require a nonempty manifest array and a boxes array. Manifest rows contain
+      series, first and last. Box rows additionally contain box. Require S- and
+      three digits for series and B- and three digits for boxes. Reject duplicate
+      manifest series, duplicate physical box codes, unexpected fields and spans
+      without positive ordered integer endpoints. Reject booleans as endpoints.
+      Preserve valid off-manifest labels for reconciliation. Emit the validated batch.
+  - name: manifest_indexer
+    role: builder
+    model_tier: local
+    prompt: >-
+      Read validated-batch.json and index manifest rows by series. Retain both
+      inclusive endpoints and calculate each required count as last minus first
+      plus one. Emit the index in ascending series order.
+  - name: label_indexer
+    role: builder
+    model_tier: local
+    prompt: >-
+      Read validated-batch.json and group physical box labels by series.
+      Record an entry event at first and an exit event at last plus one for
+      each box. Preserve box codes at both events and independently sum inclusive
+      label lengths per series. Retain series absent from the manifest.
+  - name: reconciler
+    role: verifier
+    model_tier: local
+    prompt: >-
+      Join manifest-index.json and box-events.json over the union of series.
+      Add manifest start and end-exclusive boundaries to each event stream.
+      Sweep sorted distinct boundaries once per series, applying all events at
+      a boundary before inspecting the following interval. Report uncovered
+      required intervals, every multiply covered interval and all claims outside
+      the required span. Distinguish unlisted series from listed overhangs.
+      Preserve sorted active box codes and inclusive endpoints for each finding.
+      Count missing positions, extra in-range copies and outside claims separately.
+  - name: handover_reviewer
+    role: verifier
+    model_tier: local
+    prompt: >-
+      Join validated-batch.json with series-coverage.json. Check each series
+      against its original inclusive label count using required minus missing
+      plus extra in-range copies plus outside claims. Reject inconsistent
+      accounting. Emit department codes, physical box count, aggregate counts,
+      ordered series reports and findings. Set decision to HOLD for any finding
+      and READY_FOR_REVIEW otherwise. A clean result does not transfer custody.
+STEPS:
+  - id: validate_handover_batch
+    name: Validate department route and physical label records
+    action: archive.validate_handover_batch
+    uses: intake
+    produces: [validated-batch.json]
+    retry: {max: 1, backoff: constant}
+  - id: index_retention_ranges
+    name: Index required inclusive folder ranges
+    action: archive.index_retention_ranges
+    uses: manifest_indexer
+    depends_on: [validate_handover_batch]
+    produces: [manifest-index.json]
+    retry: {max: 1, backoff: constant}
+  - id: build_box_boundary_events
+    name: Build box entry and exit events with independent claim counts
+    action: archive.build_box_boundary_events
+    uses: label_indexer
+    depends_on: [validate_handover_batch]
+    produces: [box-events.json]
+    retry: {max: 1, backoff: constant}
+  - id: reconcile_series_coverage
+    name: Sweep required and observed folder boundaries together
+    action: archive.reconcile_series_coverage
+    uses: reconciler
+    depends_on: [index_retention_ranges, build_box_boundary_events]
+    produces: [series-coverage.json]
+    retry: {max: 1, backoff: constant}
+  - id: issue_handover_decision
+    name: Balance folder claims and issue the physical review report
+    action: archive.issue_handover_decision
+    uses: handover_reviewer
+    depends_on: [validate_handover_batch, reconcile_series_coverage]
+    produces: [handover-report.json]
+    retry: {max: 1, backoff: constant}
+VERIFY:
+  syntactic:
+    - "validated-batch.json:valid_json"
+    - "manifest-index.json:valid_json"
+    - "box-events.json:valid_json"
+    - "series-coverage.json:valid_json"
+    - "handover-report.json:exists"
+    - "handover-report.json:valid_json"
+  semantic: []
+  confidence_threshold: 100
+BUDGET:
+  dollars: 1
+  minutes: 25
+STOP_WHEN:
+  - all_verify_passed
+  - iterations>=2

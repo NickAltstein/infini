@@ -1,0 +1,138 @@
+{
+  "from_dept": "D-17",
+  "to_dept": "D-42",
+  "decision": "HOLD",
+  "box_count": 7,
+  "totals": {
+    "required": 39,
+    "claimed": 39,
+    "missing": 7,
+    "extra_in_range": 2,
+    "outside_claims": 5
+  },
+  "series": [
+    {
+      "series": "S-100",
+      "manifest": [
+        101,
+        120
+      ],
+      "required": 20,
+      "claimed": 20,
+      "missing": 2,
+      "extra_in_range": 2,
+      "outside_claims": 0,
+      "findings": [
+        {
+          "first": 107,
+          "last": 108,
+          "flags": [
+            "overlap"
+          ],
+          "boxes": [
+            "B-011",
+            "B-012"
+          ]
+        },
+        {
+          "first": 112,
+          "last": 113,
+          "flags": [
+            "gap"
+          ],
+          "boxes": []
+        }
+      ]
+    },
+    {
+      "series": "S-200",
+      "manifest": [
+        1,
+        9
+      ],
+      "required": 9,
+      "claimed": 9,
+      "missing": 0,
+      "extra_in_range": 0,
+      "outside_claims": 0,
+      "findings": []
+    },
+    {
+      "series": "S-300",
+      "manifest": [
+        50,
+        54
+      ],
+      "required": 5,
+      "claimed": 0,
+      "missing": 5,
+      "extra_in_range": 0,
+      "outside_claims": 0,
+      "findings": [
+        {
+          "first": 50,
+          "last": 54,
+          "flags": [
+            "gap"
+          ],
+          "boxes": []
+        }
+      ]
+    },
+    {
+      "series": "S-400",
+      "manifest": [
+        8,
+        12
+      ],
+      "required": 5,
+      "claimed": 8,
+      "missing": 0,
+      "extra_in_range": 0,
+      "outside_claims": 3,
+      "findings": [
+        {
+          "first": 6,
+          "last": 7,
+          "flags": [
+            "outside_manifest"
+          ],
+          "boxes": [
+            "B-041"
+          ]
+        },
+        {
+          "first": 13,
+          "last": 13,
+          "flags": [
+            "outside_manifest"
+          ],
+          "boxes": [
+            "B-041"
+          ]
+        }
+      ]
+    },
+    {
+      "series": "S-900",
+      "manifest": null,
+      "required": 0,
+      "claimed": 2,
+      "missing": 0,
+      "extra_in_range": 0,
+      "outside_claims": 2,
+      "findings": [
+        {
+          "first": 1,
+          "last": 2,
+          "flags": [
+            "unlisted_series"
+          ],
+          "boxes": [
+            "B-091"
+          ]
+        }
+      ]
+    }
+  ]
+}
