@@ -1,0 +1,48 @@
+{
+  "loopfile": "print-imposition",
+  "iterations": 1,
+  "steps": [
+    {
+      "id": "validate_job",
+      "artifacts": [
+        "validated-job.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "derive_fold_map",
+      "artifacts": [
+        "reference-map.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "index_shop_plan",
+      "artifacts": [
+        "shop-map.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "compare_fold_positions",
+      "artifacts": [
+        "position-findings.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "reconcile_page_inventory",
+      "artifacts": [
+        "inventory-findings.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "decide_production_status",
+      "artifacts": [
+        "imposition-audit.json"
+      ],
+      "status": "ok"
+    }
+  ]
+}

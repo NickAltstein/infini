@@ -1,0 +1,64 @@
+{
+  "decision": "HOLD",
+  "pdf_pages": 18,
+  "padded_pages": 20,
+  "expected_sheets": 5,
+  "planned_sheets": 5,
+  "missing_sheets": [],
+  "extra_sheets": [],
+  "missing_pages": [
+    15
+  ],
+  "repeated_pages": [
+    {
+      "page": 6,
+      "slots": [
+        "S3.back.left",
+        "S3.back.right"
+      ]
+    }
+  ],
+  "blank_slots": {
+    "expected": [
+      "S1.front.left",
+      "S1.back.right"
+    ],
+    "actual": [
+      "S1.front.left",
+      "S4.front.left"
+    ]
+  },
+  "swapped_page_pairs": [
+    [
+      4,
+      17
+    ]
+  ],
+  "slot_errors": [
+    {
+      "slot": "S1.back.right",
+      "expected": null,
+      "actual": 14
+    },
+    {
+      "slot": "S2.back.left",
+      "expected": 4,
+      "actual": 17
+    },
+    {
+      "slot": "S2.back.right",
+      "expected": 17,
+      "actual": 4
+    },
+    {
+      "slot": "S3.back.right",
+      "expected": 15,
+      "actual": 6
+    },
+    {
+      "slot": "S4.front.left",
+      "expected": 14,
+      "actual": null
+    }
+  ]
+}
