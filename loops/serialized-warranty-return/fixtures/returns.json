@@ -1,0 +1,74 @@
+{
+  "claims": [
+    {
+      "claim_id": "C01",
+      "serial": "PACK-A"
+    },
+    {
+      "claim_id": "C02",
+      "serial": "PACK-B"
+    },
+    {
+      "claim_id": "C03",
+      "serial": "PACK-C"
+    },
+    {
+      "claim_id": "C04",
+      "serial": "PACK-D"
+    },
+    {
+      "claim_id": "C05",
+      "serial": "PACK-E"
+    },
+    {
+      "claim_id": "C06",
+      "serial": "PACK-F"
+    },
+    {
+      "claim_id": "C07",
+      "serial": "PACK-F"
+    }
+  ],
+  "scans": [
+    {
+      "scan_id": "S01",
+      "claim_id": "C01",
+      "serial": "PACK-A"
+    },
+    {
+      "scan_id": "S02",
+      "claim_id": "C02",
+      "serial": "PACK-C"
+    },
+    {
+      "scan_id": "S03",
+      "claim_id": "C03",
+      "serial": "PACK-B"
+    },
+    {
+      "scan_id": "S05",
+      "claim_id": "C05",
+      "serial": "PACK-E"
+    },
+    {
+      "scan_id": "S06",
+      "claim_id": "C05",
+      "serial": "PACK-E"
+    },
+    {
+      "scan_id": "S07",
+      "claim_id": "C06",
+      "serial": "PACK-F"
+    },
+    {
+      "scan_id": "S08",
+      "claim_id": "C07",
+      "serial": "PACK-F"
+    },
+    {
+      "scan_id": "S09",
+      "claim_id": "C99",
+      "serial": "PACK-Z"
+    }
+  ]
+}

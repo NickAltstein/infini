@@ -1,0 +1,25 @@
+LOOPFILE: "1.0"
+name: serialized-warranty-return
+version: 1.0.0
+description: "Reconcile serialized replacement-part return evidence, without authorizing any reimbursement."
+OBJECTIVE: "Generate one review decision for each claim and identify every orphan depot scan."
+AGENTS:
+  - name: reconciler
+    role: builder
+    model_tier: haiku
+STEPS:
+  - id: s1
+    name: reconcile
+    action: "Read loops/serialized-warranty-return/fixtures/returns.json and essay.md, then produce warranty-return-report.json at the repository root."
+    uses: reconciler
+    produces: [warranty-return-report.json]
+VERIFY:
+  syntactic:
+    - "warranty-return-report.json:valid_json"
+    - "python loops/serialized-warranty-return/review.py verify loops/serialized-warranty-return/fixtures/returns.json warranty-return-report.json:exit_zero"
+  semantic: []
+  confidence_threshold: 100
+BUDGET:
+  dollars: 1
+  minutes: 5
+STOP_WHEN: [all_verify_passed, "iterations>=2"]
