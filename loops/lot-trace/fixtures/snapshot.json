@@ -1,0 +1,17 @@
+{
+  "flagged": "label-17",
+  "parents": {
+    "bundle": ["kit-a", "kit-b"],
+    "kit-a": ["label-17", "box-2"],
+    "kit-b": ["label-17"],
+    "kit-c": ["box-2"],
+    "box-2": [],
+    "label-17": []
+  },
+  "shipments": {
+    "S1": {"lot": "kit-a", "destination": "Leeds", "units": 8},
+    "S2": {"lot": "bundle", "destination": "York", "units": 12},
+    "S3": {"lot": "kit-c", "destination": "York", "units": 12},
+    "S4": {"lot": "bundle", "destination": "Leeds", "units": 2}
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "loopfile": "lot-trace",
+  "steps": ["trace", "select", "audit"],
+  "iterations": 1,
+  "verifications": ["pass", "pass", "pass"],
+  "outcome": "verified"
+}

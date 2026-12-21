@@ -12,6 +12,7 @@ Browse, copy, fork, improve, and run.
 | [PR Review](pr-review/) | Review open PRs — CI check, code analysis, structured review | 3 | 5 |
 | [Claim Audit](claim-audit/) | Audit website claims — extract, classify, identify gaps | 4 | 5 |
 | [Scrutexity Claim Audit](scrutexity-claim-audit/) | Med-spa claim audit (internal workflow) | 4 | 5 |
+| [Lot trace](lot-trace/essay.md) | Trace shipments across splits and merges. Follow the linked setup for real checks with `--mock --work-dir` | 2 | 3 |
 
 ## How to use
 
