@@ -1,0 +1,87 @@
+{
+  "press_id": "P-07",
+  "order_id": "WO-184",
+  "status": "shortfall",
+  "promised_units": 19,
+  "attainable_units": 17,
+  "shortfall_units": 2,
+  "cycle_minutes": 12,
+  "required_production_minutes": 228,
+  "minimum_required_minutes": 258,
+  "shift_minutes": 480,
+  "downtime_minutes": 212,
+  "available_minutes": 268,
+  "setup_minutes_required": 30,
+  "setup_minutes_used": 30,
+  "setup_window": [
+    560,
+    590
+  ],
+  "production_minutes": 204,
+  "idle_minutes": 34,
+  "downtime": [
+    [
+      480,
+      490
+    ],
+    [
+      508,
+      560
+    ],
+    [
+      650,
+      720
+    ],
+    [
+      780,
+      805
+    ],
+    [
+      900,
+      935
+    ],
+    [
+      1000,
+      1020
+    ]
+  ],
+  "windows": [
+    {
+      "window": [
+        490,
+        508
+      ],
+      "setup_minutes": 0,
+      "units": 0,
+      "idle_minutes": 18
+    },
+    {
+      "window": [
+        560,
+        650
+      ],
+      "setup_minutes": 30,
+      "units": 5,
+      "idle_minutes": 0
+    },
+    {
+      "window": [
+        805,
+        900
+      ],
+      "setup_minutes": 0,
+      "units": 7,
+      "idle_minutes": 11
+    },
+    {
+      "window": [
+        935,
+        1000
+      ],
+      "setup_minutes": 0,
+      "units": 5,
+      "idle_minutes": 5
+    }
+  ],
+  "action": "Limit the promise to 17 units or verify additional uninterrupted capacity for 2 more units."
+}

@@ -1,0 +1,41 @@
+{
+  "loopfile": "press-capacity",
+  "iterations": 1,
+  "steps": [
+    {
+      "id": "validate_press_order",
+      "artifacts": [
+        "press-order.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "partition_shift_availability",
+      "artifacts": [
+        "availability.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "derive_cycle_requirement",
+      "artifacts": [
+        "cycle-target.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "pack_uninterrupted_cycles",
+      "artifacts": [
+        "window-ledger.json"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "reconcile_capacity_promise",
+      "artifacts": [
+        "capacity-audit.json"
+      ],
+      "status": "ok"
+    }
+  ]
+}
