@@ -31,6 +31,7 @@ def replay(
     output_dir: str | Path | None = None,
     freeze_model_calls: bool = False,
     verbose: bool = True,
+    live: bool = False,
 ) -> dict:
     """Replay a run from a specific step.
 
@@ -41,6 +42,7 @@ def replay(
         output_dir: Where to save the replay trace. Defaults to runs/replay-<timestamp>/.
         freeze_model_calls: If True, reuse the original model responses (bit-exact).
         verbose: Print progress to console.
+        live: Explicitly authorize provider calls for a live LangGraph checkpoint.
 
     Returns:
         The replay trace as a dict.
@@ -48,6 +50,23 @@ def replay(
     run_dir = Path(run_dir)
     trace_path = run_dir / "run.json" if (run_dir / "run.json").exists() else run_dir
     original = load_trace(trace_path)
+
+    if original.get("engine", {}).get("type") == "langgraph":
+        import sys
+
+        adapter_dir = str(Path(__file__).resolve().parents[3] / "adapters" / "langgraph")
+        sys.path.insert(0, adapter_dir)
+        try:
+            from langgraph_adapter import LangGraphAdapter
+        finally:
+            sys.path.remove(adapter_dir)
+        return LangGraphAdapter().replay(
+            trace_path, from_step, mutations, output_dir=output_dir,
+            freeze_model_calls=freeze_model_calls, verbose=verbose, live=live,
+        )
+
+    if live:
+        raise ValueError("--live requires a live LangGraph checkpoint")
 
     if from_step is None:
         from_step = original["steps"][0]["id"] if original.get("steps") else "s1"

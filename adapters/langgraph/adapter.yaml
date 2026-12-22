@@ -21,7 +21,7 @@ capabilities:
   run_loop: true
   verify: true
   inspect_trace: true
-  replay: false
+  replay: true  # mock, explicit live resume and frozen playback
   diff: false
 
 install:

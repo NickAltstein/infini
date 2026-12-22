@@ -1,7 +1,8 @@
 """Test the LangGraph adapter against the conformance suite."""
-import pytest
 import sys
 from pathlib import Path
+
+import pytest
 
 # Add the adapters directory to path
 # test file is at cli/tests/test_langgraph_adapter.py
@@ -10,9 +11,8 @@ from pathlib import Path
 repo_root = Path(__file__).parent.parent.parent
 sys.path.insert(0, str(repo_root / "adapters" / "langgraph"))
 
-from langgraph_adapter import LangGraphAdapter
 from infini.parse import parse
-
+from langgraph_adapter import LangGraphAdapter
 
 VALID_LOOPFILE = """\
 LOOPFILE: "1.0"
@@ -98,3 +98,124 @@ def test_langgraph_adapter_budget_enforcement():
     lf = adapter.parse(VALID_LOOPFILE.replace("dollars: 5", "dollars: 0.001"))
     trace = adapter.run(lf, mock=True, output_dir="/tmp/test-lg-budget", verbose=False)
     assert trace.outcome == "budget_exceeded"
+
+
+def test_resume_only_executes_suffix(tmp_path, monkeypatch):
+    adapter = LangGraphAdapter()
+    source = tmp_path / "source"
+    original = adapter.run(parse(VALID_LOOPFILE), output_dir=source, verbose=False)
+    before = (source / "run.json").read_bytes()
+    calls = []
+    execute = adapter._mock_execute_node
+
+    def record(node, name, iteration):
+        calls.append(node["id"])
+        return execute(node, name, iteration)
+
+    monkeypatch.setattr(adapter, "_mock_execute_node", record)
+    dest = tmp_path / "replay"
+    result = adapter.replay(source, "s2", {"action": "review"}, output_dir=dest)
+    assert calls == ["s2"]
+    assert result.steps[0] == original.steps[0]
+    assert result.steps[1].action == "review"
+    assert result.budget == original.budget
+    assert result.loopfile_hash != original.loopfile_hash
+    assert result.replay_from_step == "s2"
+    assert result.replay_of == str(source / "run.json")
+    assert before == (source / "run.json").read_bytes()
+    assert adapter.replay(dest, "s2").steps[1].action == "review"
+
+
+@pytest.mark.parametrize("fixture", sorted((repo_root / "tests/conformance").glob("*/Loopfile.yaml")),
+                         ids=lambda path: path.parent.name)
+def test_langgraph_replay_conformance(fixture, tmp_path):
+    import json
+
+    from infini.replay import replay
+    from infini.trace import load_trace
+
+    run = tmp_path / "run"
+    src = LangGraphAdapter().run(parse(fixture.read_text()), output_dir=run, verbose=False)
+    expected = json.loads(fixture.with_name("expected.json").read_text())
+    assert src.outcome == expected.get("expected_outcome", "verified")
+    assert len(src.steps) == expected["expected_steps"]
+    assert src.iterations <= expected.get("max_iterations", 5)
+    for step in src.steps:
+        dest = tmp_path / step.id
+        result = replay(run / "run.json", from_step=step.id, output_dir=dest, verbose=False)
+        assert result.engine["type"] == "langgraph"
+        assert result.outcome == src.outcome
+        assert result.budget == src.budget
+        assert result.verifications == src.verifications
+        assert [s.id for s in result.steps] == [s.id for s in src.steps]
+        assert load_trace(dest / "run.json") == result.to_dict()
+
+
+def test_replay_guards_and_frozen_calls(tmp_path, monkeypatch):
+    adapter = LangGraphAdapter()
+    run = tmp_path / "run"
+    src = adapter.run(parse(VALID_LOOPFILE), output_dir=run, verbose=False)
+    with pytest.raises(ValueError, match="step"):
+        adapter.replay(run, "missing")
+    with pytest.raises(ValueError, match="mutation"):
+        adapter.replay(run, "s1", {"id": "new"})
+    with pytest.raises(ValueError, match="output"):
+        adapter.replay(run, "s1", output_dir=run)
+    monkeypatch.setattr(adapter, "_mock_execute_node", lambda *_: pytest.fail("executed"))
+    frozen = adapter.replay(run, "s2", freeze_model_calls=True)
+    assert frozen.steps == src.steps
+    assert frozen.budget == src.budget
+
+
+def test_legacy_trace_requires_frozen_playback(tmp_path):
+    from infini.trace import save_trace
+
+    adapter = LangGraphAdapter()
+    source = tmp_path / "legacy"
+    trace = adapter.run(parse(VALID_LOOPFILE), output_dir=source, verbose=False)
+    trace.extensions.clear()
+    save_trace(trace, source / "run.json")
+    with pytest.raises(ValueError, match="freeze-model-calls"):
+        adapter.replay(source, output_dir=tmp_path / "resume")
+    assert adapter.replay(source, freeze_model_calls=True).steps == trace.steps
+
+
+def test_replay_retains_budget_cutoff(tmp_path):
+    adapter = LangGraphAdapter()
+    source = tmp_path / "original"
+    lf = parse(VALID_LOOPFILE.replace("dollars: 5", "dollars: 0.001"))
+    trace = adapter.run(lf, output_dir=source, verbose=False)
+    replayed = adapter.replay(source)
+    assert replayed.outcome == "budget_exceeded"
+    assert replayed.budget == trace.budget
+    assert len(replayed.steps) == 1
+
+
+def test_live_replay_requires_explicit_consent_and_skips_prefix(tmp_path, monkeypatch):
+    from click.testing import CliRunner
+    from infini.cli import cli
+
+    prompts = []
+
+    def provider(client, messages, tools, tier):
+        prompts.append(messages[0]["content"])
+        return {"content": "95", "tokens_in": 12, "tokens_out": 9}
+
+    monkeypatch.setattr(LangGraphAdapter, "_check_langgraph", lambda self: True)
+    monkeypatch.setattr(LangGraphAdapter, "_get_llm_provider", lambda self: (provider, None))
+    source = tmp_path / "live"
+    adapter = LangGraphAdapter()
+    original = adapter.run(parse(VALID_LOOPFILE), mock=False, output_dir=source, verbose=False)
+    prompts.clear()
+    runner = CliRunner()
+    args = ["replay", str(source), "--step", "s2", "-o", str(tmp_path / "out")]
+    blocked = runner.invoke(cli, args)
+    assert blocked.exit_code != 0 and "--live" in blocked.output
+    assert not prompts
+    assert adapter.replay(source, "s2", freeze_model_calls=True).steps == original.steps
+    assert not prompts
+    resumed = runner.invoke(cli, [*args, "--live"])
+    assert resumed.exit_code == 0, resumed.output
+    assert len(prompts) == 2
+    assert "step2" in prompts[0] and "confidence" in prompts[1]
+    assert adapter.replay(tmp_path / "out", freeze_model_calls=True).budget == original.budget

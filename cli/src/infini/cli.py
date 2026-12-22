@@ -305,9 +305,14 @@ def inspect(run_dir: str, web: bool):
 @click.option("--step", default=None, help="Step ID to replay from.")
 @click.option("--freeze-model-calls", is_flag=True, help="Reuse original model responses (bit-exact).")
 @click.option("-o", "--output", default=None, help="Output directory for the replay trace.")
-def replay(run_dir: str, step: str | None, freeze_model_calls: bool, output: str | None):
+@click.option("--live", is_flag=True, help="Allow paid provider calls for a trusted live LangGraph run.")
+def replay(run_dir: str, step: str | None, freeze_model_calls: bool, output: str | None, live: bool):
     """Replay a run from a specific step."""
-    replay_trace(run_dir, from_step=step, freeze_model_calls=freeze_model_calls, output_dir=output)
+    try:
+        replay_trace(run_dir, from_step=step, freeze_model_calls=freeze_model_calls,
+                     output_dir=output, live=live)
+    except (ValueError, RuntimeError, ParseError) as exc:
+        raise click.ClickException(str(exc)) from exc
 
 
 @cli.command()
