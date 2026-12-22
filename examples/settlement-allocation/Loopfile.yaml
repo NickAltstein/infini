@@ -1,0 +1,31 @@
+LOOPFILE: "1.0"
+name: settlement-allocation
+version: 1.0.0
+description: Check the distribution of a pooled rebate before a settlement file is released.
+OBJECTIVE: >
+  Read batch.json as the approved rebate and weights. Propose draft.json in
+  integer cents using largest remainders, breaking ties by ascending merchant ID.
+  Require an exact match per merchant before accepting the draft. Never move funds.
+AGENTS:
+  - { name: allocator, role: builder, model_tier: haiku, tools: [file_system] }
+  - { name: reviewer, role: verifier, model_tier: haiku, tools: [file_system] }
+STEPS:
+  - id: s1
+    name: allocate-rebate
+    action: settlement.allocate
+    uses: allocator
+    produces: [draft.json]
+  - id: s2
+    name: reconcile-each-merchant
+    action: settlement.reconcile
+    uses: reviewer
+    depends_on: [s1]
+VERIFY:
+  syntactic:
+    - "batch.json:valid_json"
+    - "draft.json:valid_json"
+    - "python3 check.py:exit_zero"
+  semantic: []
+  confidence_threshold: 0
+BUDGET: { dollars: 1, minutes: 4 }
+STOP_WHEN: [all_verify_passed, "iterations>=1"]
