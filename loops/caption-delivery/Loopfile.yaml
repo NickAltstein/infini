@@ -1,0 +1,39 @@
+# Enterprise caption delivery. See README.md for the independent evidence check.
+LOOPFILE: "1.0"
+name: caption-delivery
+version: 1.0.0
+description: Reconcile localized subtitle deliveries against a locked cut before routing exceptions to the post-production team.
+OBJECTIVE: >
+  Produce a review decision for every required language track, preserving cue IDs,
+  start and end offsets, and reasons for every hold without exposing dialogue.
+AGENTS:
+  - { name: coordinator, role: planner, model_tier: haiku }
+  - { name: analyst, role: builder, model_tier: haiku }
+  - { name: reviewer, role: verifier, model_tier: haiku }
+STEPS:
+  - id: intake
+    name: reconcile-delivery
+    action: Match the required track list to the delivery. Record absent and unexpected tracks, cut ID and tolerance in milliseconds.
+    uses: coordinator
+    produces: [inventory.json]
+    retry: { max: 1, backoff: constant }
+  - id: compare
+    name: compare-locked-cues
+    action: Join by stable cue ID. Check sequence, gaps in coverage, overlap within each track, valid durations and both boundary deltas.
+    uses: analyst
+    depends_on: [intake]
+    produces: [exceptions.json]
+    retry: { max: 1, backoff: constant }
+  - id: decide
+    name: route-exceptions
+    action: Hold the entire delivery for any exception. Report each required track, including missing ones. Never retime, publish or send files.
+    uses: reviewer
+    depends_on: [intake, compare]
+    produces: [decision.json]
+    retry: { max: 1, backoff: constant }
+VERIFY:
+  syntactic: ["inventory.json:valid_json", "exceptions.json:valid_json", "decision.json:valid_json"]
+  semantic: []
+  confidence_threshold: 100
+BUDGET: { dollars: 1, minutes: 10, tokens: 18000 }
+STOP_WHEN: [all_verify_passed, iterations>=1]
