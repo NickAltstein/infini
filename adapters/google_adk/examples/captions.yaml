@@ -1,0 +1,22 @@
+LOOPFILE: "1.0"
+name: check-captions
+version: 1.0.0
+OBJECTIVE: Find caption timing and line length issues before a preview screening.
+AGENTS:
+  - { name: editor, role: builder, model_tier: local }
+  - { name: checker, role: verifier, model_tier: local }
+STEPS:
+  - { id: cues, name: Load cues, action: read_cues, uses: editor }
+  - { id: timing, name: Find overlaps, action: check_times, uses: checker, depends_on: [cues] }
+  - { id: text, name: Find long lines, action: check_width, uses: checker, depends_on: [cues] }
+  - id: report
+    name: Combine findings
+    action: collect_findings
+    uses: editor
+    depends_on: [timing, text]
+VERIFY:
+  syntactic: []
+  semantic: []
+  confidence_threshold: 80
+BUDGET: { dollars: 1, minutes: 1 }
+STOP_WHEN: [all_verify_passed, "iterations>=1"]

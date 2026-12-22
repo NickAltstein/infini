@@ -1,0 +1,23 @@
+adapter:
+  name: google_adk
+  version: 0.1.0
+  spec: LOOPFILE-1.0
+  type: execution
+  description: >
+    Validate Loopfiles and bind steps to local actions with Google ADK.
+    The optional workflow builder implements one pass over the dependencies.
+
+engine:
+  type: google_adk
+  runtime: google-adk
+  min_version: "2.17.1"
+
+capabilities:
+  parse_loopfile: true
+  run_loop: false
+  verify: false
+  inspect_trace: false
+  replay: false
+  diff: false
+
+trace_extensions: {}
